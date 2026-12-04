@@ -43,6 +43,12 @@ minefield streaming shows blank replies --stack vllm
 
 (From a clone instead: `python -m pip install .`)
 
+**One command for anything.** Give it a URL, files, a symptom, or all three:
+`minefield http://localhost:8000/v1` runs a live check of at most 5 requests,
+`minefield ./start.sh ./logs/` scans files, and words are a symptom lookup. With
+nothing installed: `uvx msmf http://localhost:8000/v1`. See the
+[CLI reference](docs/CLI_REFERENCE.md#one-command).
+
 Not sure where to start? Run `minefield` on its own for a numbered menu of
 everything it can do. Each option says what it touches (nothing, files you
 name, or a set number of requests to your endpoint) before it runs.
