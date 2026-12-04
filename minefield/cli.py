@@ -37,7 +37,7 @@ CONDITION_FLAGS = (
 EXIT_PROBLEM = 1
 EXIT_UNTESTED = 3
 
-API_KEY_ENV = "MINEFIELD_API_KEY"
+API_KEY_ENV = "MINEFIELD_API_KEY"  # pragma: allowlist secret  (an env var name, not a key)
 
 _URL_RE = re.compile(r"^https?://\S+$", re.IGNORECASE)
 # HOST:PORT or HOST:PORT/v1 with no scheme; HOST is a name, IPv4 or [IPv6]
