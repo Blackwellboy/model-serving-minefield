@@ -1,0 +1,19 @@
+{
+  "name": "minefield",
+  "description": "Model Serving Minefield: the trap-registry skill plus the read-only minefield MCP server for diagnosing local LLM serving failures.",
+  "version": "0.2.2",
+  "author": {
+    "name": "Blackwellboy",
+    "url": "https://github.com/Blackwellboy"
+  },
+  "homepage": "https://github.com/Blackwellboy/model-serving-minefield",
+  "repository": "https://github.com/Blackwellboy/model-serving-minefield",
+  "license": "MIT",
+  "keywords": ["llm-serving", "vllm", "llama.cpp", "ollama", "sglang", "diagnostics", "mcp"],
+  "mcpServers": {
+    "minefield": {
+      "command": "uvx",
+      "args": ["--from", "model-serving-minefield>=0.2.2,<0.3", "minefield-mcp"]
+    }
+  }
+}

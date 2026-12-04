@@ -6,6 +6,18 @@ CLI/MCP surface or the docs adds an entry at the top of this file, under a
 pull request that changes those paths without touching this file; label it
 `no-changelog` for a change nobody would look for here (typo, CI-only).
 
+## 2026-12-04 - one command for anything, honest exit codes, `uvx msmf`
+
+- `minefield <anything>`: an endpoint URL (`http://...` or `host:port`) and/or files that exist and look like paths now route to `minefield diagnose` in lite mode (at most 5 live requests), with any remaining words as the symptom. Plain words still go to `guide`, and a bare word is never taken as a path, so `minefield logs are empty` is unchanged. In a terminal the routed command is printed to stderr.
+- `diagnose` exits **3** when an endpoint was supplied but could not be reached, and the text view now says "Could not reach URL: nothing was tested live" with what to check. It used to exit 0 with "No canonical trap rose to the candidate list", which reads like a clean run. `--fail-on-problem` (opt-in, for CI) exits 1 when a live probe reports a PROBLEM; file and symptom leads never change the exit code.
+- `diagnose` reads the endpoint key from `MINEFIELD_API_KEY` when `--api-key` is not given, so it stays out of shell history and `ps`. `OPENAI_API_KEY` is deliberately not read: that would send a cloud key to whatever local URL was typed.
+- `minefield --version` prints the package version and trap count (it used to be parsed as `guide --version` and fail).
+- The no-match hint suggests `minefield http://HOST:PORT/v1` (5 requests) instead of `quick` (the full Doctor).
+- Alias package `msmf` 0.1.1 adds an `msmf` executable, so `uvx msmf ...` and `pipx run msmf ...` work. Needs publishing to take effect.
+- [MCP setup](docs/MCP_SETUP.md) opens with a zero-install `uvx --from model-serving-minefield minefield-mcp` config that works in any MCP client.
+- The repository is now a Claude Code plugin marketplace (`.claude-plugin/marketplace.json` and `plugin.json`): `claude plugin install minefield@model-serving-minefield` installs the existing skill plus the MCP server run through `uvx`. Checked with `claude plugin validate .` and a real install into an empty config, where the server reported Connected.
+- Registry count and Doctor coverage are unchanged.
+
 ## 2026-11-22 - secret scan on new commits, ignore rules for weights and secrets
 
 - CI gains a `secret-scan` job: gitleaks (checksum-pinned binary, values redacted) scans only the commits in each push or pull request. `.gitleaks.toml` allowlists known fake-credential fixtures.
