@@ -44,9 +44,9 @@ minefield streaming shows blank replies --stack vllm
 (From a clone instead: `python -m pip install .`)
 
 **One command for anything.** Give it a URL, files, a symptom, or all three:
-`minefield http://localhost:8000/v1` runs a live check of at most 5 requests,
+`minefield http://HOST:PORT/v1` runs a live check of at most 5 requests,
 `minefield ./start.sh ./logs/` scans files, and words are a symptom lookup. With
-nothing installed: `uvx msmf http://localhost:8000/v1`. See the
+nothing installed: `uvx msmf http://HOST:PORT/v1`. See the
 [CLI reference](docs/CLI_REFERENCE.md#one-command).
 
 Not sure where to start? Run `minefield` on its own for a numbered menu of
@@ -434,7 +434,7 @@ against 70 of this registry's 168 entries in under a minute:
 
 ```bash
 curl -sO https://raw.githubusercontent.com/Blackwellboy/model-serving-minefield/main/doctor/minefield_doctor.py
-python3 minefield_doctor.py --base-url http://localhost:8000/v1
+python3 minefield_doctor.py --base-url http://HOST:PORT/v1
 ```
 
 Read-only and bounded: GET probes plus at most 12 small temperature-0

@@ -40,7 +40,7 @@ EXIT_UNTESTED = 3
 API_KEY_ENV = "MINEFIELD_API_KEY"
 
 _URL_RE = re.compile(r"^https?://\S+$", re.IGNORECASE)
-# localhost:8000, 127.0.0.1:8000/v1, gpu-box.lan:30000 (no scheme)
+# HOST:PORT or HOST:PORT/v1 with no scheme; HOST is a name, IPv4 or [IPv6]
 _HOSTPORT_RE = re.compile(r"^(localhost|\[[0-9a-f:]+\]|[0-9]{1,3}(\.[0-9]{1,3}){3}|[a-z0-9][a-z0-9.-]*):[0-9]{1,5}(/\S*)?$",
                           re.IGNORECASE)
 # diagnose flags that take no value; every other flag consumes the next token.

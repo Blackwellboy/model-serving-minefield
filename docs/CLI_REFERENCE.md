@@ -5,12 +5,12 @@
 Give `minefield` whatever you have. It works out what each argument is:
 
 ```bash
-minefield http://localhost:8000/v1                # live check, at most 5 requests
-minefield localhost:8080                          # same; http:// is added
+minefield http://HOST:PORT/v1                     # live check, at most 5 requests
+minefield HOST:PORT                                # same; http:// is added
 minefield ./start.sh docker-compose.yml           # offline scan of those files
 minefield streaming replies are blank             # symptom lookup
-minefield localhost:8000 ./start.sh tool calls come back as text   # all three at once
-uvx msmf http://localhost:8000/v1                 # the same, with nothing installed
+minefield HOST:PORT ./start.sh tool calls come back as text   # all three at once
+uvx msmf http://HOST:PORT/v1                      # the same, with nothing installed
 ```
 
 A URL (`http://`, `https://`, or `host:port`) becomes `--base-url`. An argument
