@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "msmf"
-version = "0.1.0"
+version = "0.1.1"
 description = "Thin alias that depends on model-serving-minefield and exposes the same CLIs"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -30,6 +30,9 @@ Issues = "https://github.com/Blackwellboy/model-serving-minefield/issues"
 Changelog = "https://github.com/Blackwellboy/model-serving-minefield/blob/main/CHANGELOG.md"
 
 [project.scripts]
+# `uvx msmf <anything>` / `pipx run msmf <anything>` run the tool with no install step:
+# both look for an executable named like the package.
+msmf = "minefield.cli:main"
 minefield = "minefield.cli:main"
 minefield-mcp = "minefield.mcp_server:main"
 

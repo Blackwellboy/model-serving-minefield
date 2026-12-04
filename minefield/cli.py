@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -28,6 +30,83 @@ CONDITION_FLAGS = (
     "quantization", "context-regime", "concurrency-regime",
     "failure-stage", "operating-system",
 )
+
+
+# Exit codes shared with hermes-minefield: 0 ran, 1 a live PROBLEM (only with
+# --fail-on-problem), 2 bad input, 3 nothing could be tested (UNKNOWN).
+EXIT_PROBLEM = 1
+EXIT_UNTESTED = 3
+
+API_KEY_ENV = "MINEFIELD_API_KEY"
+
+_URL_RE = re.compile(r"^https?://\S+$", re.IGNORECASE)
+# localhost:8000, 127.0.0.1:8000/v1, gpu-box.lan:30000 (no scheme)
+_HOSTPORT_RE = re.compile(r"^(localhost|\[[0-9a-f:]+\]|[0-9]{1,3}(\.[0-9]{1,3}){3}|[a-z0-9][a-z0-9.-]*):[0-9]{1,5}(/\S*)?$",
+                          re.IGNORECASE)
+# diagnose flags that take no value; every other flag consumes the next token.
+_DIAGNOSE_BOOL_FLAGS = {"--json", "--text", "--fail-on-problem"}
+
+
+def _as_url(token: str) -> str | None:
+    if _URL_RE.match(token):
+        return token
+    if _HOSTPORT_RE.match(token):
+        return "http://" + token
+    return None
+
+
+def _as_path(token: str) -> bool:
+    """A token is a file to scan only if it exists AND looks like a path.
+
+    `minefield logs are empty` must stay a symptom even when ./logs exists, so a
+    bare word never becomes a path: write ./logs, start.sh or a/b to scan it.
+    """
+    looks_like_path = "/" in token or "." in token or token.startswith("~")
+    return looks_like_path and os.path.exists(os.path.expanduser(token))
+
+
+def route_anything(argv: list[str]) -> list[str] | None:
+    """`minefield <anything>`: route a URL and/or files (plus optional words) to diagnose.
+
+    Returns diagnose argv, or None when nothing in argv is a URL or an existing
+    path, so the caller keeps treating it as a plain-words symptom.
+    """
+    urls: list[str] = []
+    paths: list[str] = []
+    words: list[str] = []
+    flags: list[str] = []
+    i = 0
+    while i < len(argv):
+        token = argv[i]
+        if token.startswith("-") and len(token) > 1:
+            flags.append(token)
+            if "=" not in token and token not in _DIAGNOSE_BOOL_FLAGS and i + 1 < len(argv):
+                flags.append(argv[i + 1])
+                i += 1
+        elif (url := _as_url(token)) is not None:
+            urls.append(url)
+        elif _as_path(token):
+            paths.append(token)
+        else:
+            words.append(token)
+        i += 1
+    if not urls and not paths:
+        return None
+    if len(urls) > 1:
+        raise SystemExit("minefield: give at most one endpoint URL, got: " + ", ".join(urls))
+    routed = ["diagnose", *words]
+    if paths:
+        routed += ["--files", *paths]
+    if urls:
+        routed += ["--base-url", urls[0]]
+    return routed + flags
+
+
+def _version_text() -> str:
+    from . import __version__
+
+    registry = load_registry()
+    return f"minefield {__version__} (registry: {len(registry.get('entries') or [])} traps)"
 
 
 def _emit(value: Any, as_json: bool = True) -> None:
@@ -88,7 +167,8 @@ def parser() -> argparse.ArgumentParser:
     diag.add_argument("symptom", nargs="*", help="what you observe, in plain words")
     diag.add_argument("--files", nargs="+", default=[], help="configs, model folders, logs, or results to scan")
     diag.add_argument("--base-url", help="optional OpenAI-compatible endpoint for bounded live probes")
-    diag.add_argument("--api-key", help="optional endpoint API key; never included in output")
+    diag.add_argument("--api-key", help=f"optional endpoint API key; never included in output. "
+                      f"Prefer the {API_KEY_ENV} environment variable, which stays out of shell history and ps")
     diag.add_argument("--stack")
     diag.add_argument("--model")
     diag.add_argument("--version")
@@ -105,6 +185,9 @@ def parser() -> argparse.ArgumentParser:
                       help="lite uses a small live budget; doctor runs the full endpoint catalogue")
     diag.add_argument("--max-requests", type=int,
                       help="hard live request budget; lite defaults to 5, doctor defaults to uncapped")
+    diag.add_argument("--fail-on-problem", action="store_true",
+                      help="exit 1 when a live probe reports a PROBLEM (for CI); "
+                           "an unreachable endpoint always exits 3")
     diag_fmt = diag.add_mutually_exclusive_group()
     diag_fmt.add_argument("--json", action="store_true")
     diag_fmt.add_argument("--text", action="store_true")
@@ -202,6 +285,9 @@ def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv:
         argv = ["menu"]
+    if argv[0] in {"--version", "-V", "version"}:
+        print(_version_text())
+        return 0
     if argv[0] == "quick":
         return run_doctor(argv[1:])
     if argv[0] == "menu":
@@ -215,9 +301,17 @@ def main(argv: list[str] | None = None) -> int:
             print(menu.render("markdown" if margs.markdown else "text"))
             return 0
         return menu.interactive(lambda chosen: main(list(chosen)))
-    # `minefield empty content when streaming` is shorthand for `minefield guide ...`.
+    # `minefield <anything>`: an endpoint URL and/or files go to diagnose (lite,
+    # at most 5 requests); plain words are shorthand for `minefield guide ...`.
     if argv and argv[0] not in {"-h", "--help"} and argv[0] not in _command_names():
-        argv = ["guide", *argv]
+        routed = route_anything(argv)
+        if routed is not None:
+            if sys.stderr.isatty():
+                shown = ["minefield", *routed]
+                print("running: " + " ".join(shown), file=sys.stderr)
+            argv = routed
+        else:
+            argv = ["guide", *argv]
     args = parser().parse_args(argv)
     registry = load_registry()
     if args.command == "inspect-config":
@@ -283,7 +377,7 @@ def main(argv: list[str] | None = None) -> int:
                 " ".join(part for part in symptom_parts if part).strip(),
                 paths=args.files,
                 base_url=args.base_url,
-                api_key=args.api_key,
+                api_key=args.api_key or os.environ.get(API_KEY_ENV) or None,
                 stack=args.stack,
                 model=args.model,
                 version=args.version,
@@ -308,6 +402,12 @@ def main(argv: list[str] | None = None) -> int:
             _emit(report)
         if args.files and not (report.get("file_scan") or {}).get("accepted_paths"):
             return 2
+        target = report.get("detected_target")
+        if args.base_url and isinstance(target, dict) and target.get("reachable") is False:
+            # Nothing was tested live: never let that read as a clean run.
+            return EXIT_UNTESTED
+        if args.fail_on_problem and ((report.get("live_doctor") or {}).get("problems")):
+            return EXIT_PROBLEM
     elif args.command == "doctor-plan":
         # Do not detect an endpoint or read user infrastructure: this command
         # deliberately never invokes a network path, even when --hf-repo is set.

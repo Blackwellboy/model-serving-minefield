@@ -1,6 +1,30 @@
 # MCP setup
 
-Install the Python package first:
+## Any MCP client, nothing to install
+
+If the client can run `uvx` (from [uv](https://docs.astral.sh/uv/)), point it at
+the published package and skip the install step:
+
+```json
+{
+  "mcpServers": {
+    "minefield": {
+      "command": "uvx",
+      "args": ["--from", "model-serving-minefield", "minefield-mcp"]
+    }
+  }
+}
+```
+
+That JSON shape works in Claude Desktop, Cursor, Windsurf, Cline and most other
+clients. One-liners: `claude mcp add minefield -- uvx --from model-serving-minefield minefield-mcp`,
+`codex mcp add minefield -- uvx --from model-serving-minefield minefield-mcp`,
+`hermes mcp add minefield --command uvx --args --from model-serving-minefield minefield-mcp`
+(check `hermes mcp add --help` on your version for the argument syntax).
+
+## Installed package
+
+Or install the Python package first:
 
 ```bash
 python -m pip install .
