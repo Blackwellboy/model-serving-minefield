@@ -1,0 +1,19 @@
+{
+  "name": "model-serving-minefield",
+  "owner": {
+    "name": "Blackwellboy",
+    "url": "https://github.com/Blackwellboy"
+  },
+  "metadata": {
+    "description": "Diagnose local LLM serving traps (vLLM, llama.cpp, Ollama, SGLang, MLX) from a symptom, your config files, or a live endpoint."
+  },
+  "plugins": [
+    {
+      "name": "minefield",
+      "source": "./",
+      "description": "Model Serving Minefield: the trap-registry skill plus the read-only minefield MCP server (symptom search, file scan, Doctor report interpretation). Runs the server with uvx, so nothing to install.",
+      "category": "debugging",
+      "keywords": ["llm-serving", "vllm", "llama.cpp", "ollama", "sglang", "diagnostics", "mcp"]
+    }
+  ]
+}

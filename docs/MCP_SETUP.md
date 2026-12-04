@@ -84,7 +84,20 @@ Place this in `.cursor/mcp.json` for project scope:
 
 ## Claude Code and Claude Desktop
 
-Claude Code:
+Claude Code, as a plugin (the skill and the MCP server together; the server runs
+through `uvx`):
+
+```bash
+claude plugin marketplace add Blackwellboy/model-serving-minefield
+claude plugin install minefield@model-serving-minefield
+```
+
+The plugin is this repository itself (`.claude-plugin/`), so an install copies
+the whole tree, about 36 MB, and the agent can read every trap file offline.
+Bump `version` in `.claude-plugin/plugin.json` with each release so installed
+copies update.
+
+Claude Code, MCP server only:
 
 ```bash
 claude mcp add minefield -- minefield-mcp

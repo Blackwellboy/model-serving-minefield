@@ -15,6 +15,7 @@ pull request that changes those paths without touching this file; label it
 - The no-match hint suggests `minefield http://HOST:PORT/v1` (5 requests) instead of `quick` (the full Doctor).
 - Alias package `msmf` 0.1.1 adds an `msmf` executable, so `uvx msmf ...` and `pipx run msmf ...` work. Needs publishing to take effect.
 - [MCP setup](docs/MCP_SETUP.md) opens with a zero-install `uvx --from model-serving-minefield minefield-mcp` config that works in any MCP client.
+- The repository is now a Claude Code plugin marketplace (`.claude-plugin/marketplace.json` and `plugin.json`): `claude plugin install minefield@model-serving-minefield` installs the existing skill plus the MCP server run through `uvx`. Checked with `claude plugin validate .` and a real install into an empty config, where the server reported Connected.
 - Registry count and Doctor coverage are unchanged.
 
 ## 2026-11-22 - secret scan on new commits, ignore rules for weights and secrets

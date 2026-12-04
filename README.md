@@ -125,6 +125,10 @@ minefield quick --base-url http://HOST:PORT/v1 --json doctor.json
 plugin and type `/minefield` for the menu; the skill and MCP server also work.
 See [Hermes setup](docs/HERMES_SETUP.md).
 
+**Claude Code user:** `/plugin marketplace add Blackwellboy/model-serving-minefield`,
+then `/plugin install minefield@model-serving-minefield`. You get the skill and
+the MCP server (run through `uvx`, nothing else to install).
+
 **MCP user:** run `minefield-mcp` over stdio. It exposes search,
 report-interpretation, reproduction-plan, explicit-file inspection and a
 `list_menu` tool (the same numbered menu as the CLI);
