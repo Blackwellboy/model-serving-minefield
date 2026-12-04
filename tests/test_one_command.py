@@ -94,7 +94,7 @@ class OneCommandCliTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stderr)
 
     def test_api_key_from_environment_is_sent_and_never_printed(self):
-        secret = "mf-test-key-0123456789"
+        secret = "sk-SENTINEL-minefield-env-key"  # pragma: allowlist secret  (fake fixture key)
         with FixtureLane() as url:
             proc = _cli(url, "--json", env_extra={"MINEFIELD_API_KEY": secret})
         self.assertEqual(proc.returncode, 0, proc.stderr)
