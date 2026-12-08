@@ -41,29 +41,27 @@
 # 2026-10-15: Hermes Agent / hermes-minefield public integration references (source lines read one by one; dist lines are verbatim mirrors of them)
 # 2026-10-15: agent-pack mirrors of already-adjudicated source lines (verbatim match on the first 110 characters)
 # 2026-10-15: public Anemll image name dspark-vllm-gx10 / GX10-class product label (no private host form gx10-<id> anywhere in the tree)
-.github/workflows/agent-platform.yml:63: reviewed public integration reference required by this feature; no private deployment data is present.
-.github/workflows/agent-platform.yml:64: reviewed public integration reference required by this feature; no private deployment data is present.
-.github/workflows/agent-platform.yml:72: reviewed public integration reference required by this feature; no private deployment data is present.
+.github/workflows/agent-platform.yml:66: reviewed public integration reference required by this feature; no private deployment data is present.
+.github/workflows/agent-platform.yml:67: reviewed public integration reference required by this feature; no private deployment data is present.
 .github/workflows/agent-platform.yml:75: reviewed public integration reference required by this feature; no private deployment data is present.
-.github/workflows/agent-platform.yml:77: reviewed public integration reference required by this feature; no private deployment data is present.
-.github/workflows/agent-platform.yml:89: reviewed public integration reference required by this feature; no private deployment data is present.
-.github/workflows/agent-platform.yml:91: reviewed public integration reference required by this feature; no private deployment data is present.
+.github/workflows/agent-platform.yml:78: reviewed public integration reference required by this feature; no private deployment data is present.
+.github/workflows/agent-platform.yml:80: reviewed public integration reference required by this feature; no private deployment data is present.
 .github/workflows/agent-platform.yml:92: reviewed public integration reference required by this feature; no private deployment data is present.
-CHANGELOG.md:34: reviewed public integration reference required by this feature; no private deployment data is present.
+.github/workflows/agent-platform.yml:94: reviewed public integration reference required by this feature; no private deployment data is present.
+.github/workflows/agent-platform.yml:95: reviewed public integration reference required by this feature; no private deployment data is present.
+CHANGELOG.md:46: reviewed public integration reference required by this feature; no private deployment data is present.
 CHANGELOG.md:47: reviewed public integration reference required by this feature; no private deployment data is present.
 README.md:118: reviewed public integration reference required by this feature; no private deployment data is present.
 README.md:120: reviewed public integration reference required by this feature; no private deployment data is present.
-checks/reproduce_qwen38_reasoning_config_traps.py:228: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
-checks/reproduce_qwen38_reasoning_config_traps.py:263: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
+checks/reproduce_qwen38_reasoning_config_traps.py:240: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
+checks/reproduce_qwen38_reasoning_config_traps.py:275: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
 dist/MANIFEST.txt:13: reviewed generated mirror of a public integration reference reviewed in source; no private deployment data is present.
-dist/MINEFIELD_AGENT_BUNDLE.json:26811: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/MINEFIELD_AGENT_BUNDLE.json:26867: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/MINEFIELD_AGENT_BUNDLE.json:26892: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/MINEFIELD_AGENT_BUNDLE.json:26950: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/MINEFIELD_AGENT_BUNDLE.json:26975: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/MINEFIELD_AGENT_BUNDLE.json:27032: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/MINEFIELD_AGENT_BUNDLE.json:27058: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/MINEFIELD_AGENT_BUNDLE.json:27106: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_AGENT_BUNDLE.json:26934: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_AGENT_BUNDLE.json:26991: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_AGENT_BUNDLE.json:27016: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_AGENT_BUNDLE.json:27075: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_AGENT_BUNDLE.json:27184: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_AGENT_BUNDLE.json:27233: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
 dist/MINEFIELD_AGENT_BUNDLE.md:1: reviewed style-only punctuation in public evidence, generated mirror, package payload, or product prose; no private data is present.
 dist/MINEFIELD_AGENT_BUNDLE.md:234: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
 dist/MINEFIELD_AGENT_BUNDLE.md:235: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
@@ -75,65 +73,57 @@ dist/MINEFIELD_AGENT_BUNDLE.md:1597: reviewed regenerated derived surface carryi
 dist/MINEFIELD_AGENT_BUNDLE.md:1831: reviewed regenerated derived surface carrying already-adjudicated public entry text at shifted offsets; no private data.
 dist/MINEFIELD_AGENT_BUNDLE.md:1964: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
 dist/MINEFIELD_AGENT_BUNDLE.md:1977: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/MINEFIELD_AGENT_BUNDLE.md:1990: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
 dist/MINEFIELD_AGENT_BUNDLE.md:2003: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
 dist/MINEFIELD_AGENT_BUNDLE_LITE.md:1: reviewed style-only punctuation in public evidence, generated mirror, package payload, or product prose; no private data is present.
-dist/MINEFIELD_AGENT_BUNDLE_LITE.md:469: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
-dist/MINEFIELD_AGENT_BUNDLE_LITE.md:470: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
-dist/MINEFIELD_AGENT_BUNDLE_LITE.md:473: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
-dist/MINEFIELD_AGENT_BUNDLE_LITE.md:489: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
-dist/MINEFIELD_AGENT_BUNDLE_LITE.md:492: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
-dist/MINEFIELD_REGISTRY.json:6798: reviewed regenerated derived surface (bundle, registry index, skill or generator source) carrying already-adjudicated public entry text; no private data.
-dist/MINEFIELD_REGISTRY.json:6813: reviewed style-only punctuation in public evidence, generated mirror, package payload, or product prose; no private data is present.
-dist/MINEFIELD_REGISTRY.json:8293: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
-dist/MINEFIELD_REGISTRY.json:8833: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/MINEFIELD_REGISTRY.json:8889: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/MINEFIELD_REGISTRY.json:8914: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/MINEFIELD_REGISTRY.json:8972: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/MINEFIELD_REGISTRY.json:8997: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/MINEFIELD_REGISTRY.json:9054: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
-dist/MINEFIELD_REGISTRY.json:9080: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/MINEFIELD_REGISTRY.json:9128: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/MINEFIELD_REGISTRY.min.json:1: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 167-168; the source tree adds no new hits.
+dist/MINEFIELD_AGENT_BUNDLE_LITE.md:378: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
+dist/MINEFIELD_AGENT_BUNDLE_LITE.md:379: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
+dist/MINEFIELD_AGENT_BUNDLE_LITE.md:382: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
+dist/MINEFIELD_AGENT_BUNDLE_LITE.md:398: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
+dist/MINEFIELD_AGENT_BUNDLE_LITE.md:401: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
+dist/MINEFIELD_REGISTRY.json:6893: reviewed regenerated derived surface (bundle, registry index, skill or generator source) carrying already-adjudicated public entry text; no private data.
+dist/MINEFIELD_REGISTRY.json:6908: reviewed style-only punctuation in public evidence, generated mirror, package payload, or product prose; no private data is present.
+dist/MINEFIELD_REGISTRY.json:8408: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
+dist/MINEFIELD_REGISTRY.json:8956: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_REGISTRY.json:9013: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_REGISTRY.json:9038: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_REGISTRY.json:9097: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_REGISTRY.json:9206: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_REGISTRY.json:9255: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
 dist/SHA256SUMS:13: reviewed generated mirror of a public integration reference reviewed in source; no private deployment data is present.
 dist/model-serving-minefield-agent-pack.zip:127: reviewed generated mirror of a public integration reference reviewed in source; no private deployment data is present.
-dist/model-serving-minefield-agent-pack.zip:27026: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/model-serving-minefield-agent-pack.zip:27082: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/model-serving-minefield-agent-pack.zip:27107: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
-dist/model-serving-minefield-agent-pack.zip:27165: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/model-serving-minefield-agent-pack.zip:27190: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
-dist/model-serving-minefield-agent-pack.zip:27247: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
-dist/model-serving-minefield-agent-pack.zip:27273: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
-dist/model-serving-minefield-agent-pack.zip:27321: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
-dist/model-serving-minefield-agent-pack.zip:30063: reviewed regenerated derived surface (bundle, registry index, skill or generator source) carrying already-adjudicated public entry text; no private data.
-dist/model-serving-minefield-agent-pack.zip:31793: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
-dist/model-serving-minefield-agent-pack.zip:31806: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
-dist/model-serving-minefield-agent-pack.zip:31819: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
-dist/model-serving-minefield-agent-pack.zip:31832: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
-dist/model-serving-minefield-agent-pack.zip:33127: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 167-168; the source tree adds no new hits.
-dist/model-serving-minefield-agent-pack.zip:33595: reviewed regenerated derived surface (bundle, registry index, skill or generator source) carrying already-adjudicated public entry text; no private data.
-dist/model-serving-minefield-agent-pack.zip:42554: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/model-serving-minefield-agent-pack.zip:42610: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/model-serving-minefield-agent-pack.zip:42635: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
-dist/model-serving-minefield-agent-pack.zip:42693: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/model-serving-minefield-agent-pack.zip:42718: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
-dist/model-serving-minefield-agent-pack.zip:42775: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
-dist/model-serving-minefield-agent-pack.zip:42801: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
-dist/model-serving-minefield-agent-pack.zip:42849: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
-dist/model-serving-minefield-agent-pack.zip:45355: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 167-168; the source tree adds no new hits.
-dist/model-serving-minefield-agent-pack.zip:45368: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
-dist/model-serving-minefield-agent-pack.zip:45866: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
-dist/model-serving-minefield-agent-pack.zip:45868: reviewed generated mirror of a public integration reference reviewed in source; no private deployment data is present.
-dist/model-serving-minefield-agent-pack.zip:45872: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
-dist/model-serving-minefield-agent-pack.zip:45889: reviewed generated mirror of a public integration reference reviewed in source; no private deployment data is present.
-dist/model-serving-minefield-agent-pack.zip:45892: reviewed generated mirror of a public integration reference reviewed in source; no private deployment data is present.
+dist/model-serving-minefield-agent-pack.zip:27149: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:27057: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:27124: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:27206: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
+dist/model-serving-minefield-agent-pack.zip:27399: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
+dist/model-serving-minefield-agent-pack.zip:27290: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
+dist/model-serving-minefield-agent-pack.zip:30227: reviewed regenerated derived surface (bundle, registry index, skill or generator source) carrying already-adjudicated public entry text; no private data.
+dist/model-serving-minefield-agent-pack.zip:31957: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
+dist/model-serving-minefield-agent-pack.zip:31970: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
+dist/model-serving-minefield-agent-pack.zip:31983: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
+dist/model-serving-minefield-agent-pack.zip:31996: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
+dist/model-serving-minefield-agent-pack.zip:33121: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 167-168; the source tree adds no new hits.
+dist/model-serving-minefield-agent-pack.zip:33668: reviewed regenerated derived surface (bundle, registry index, skill or generator source) carrying already-adjudicated public entry text; no private data.
+dist/model-serving-minefield-agent-pack.zip:42542: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:42591: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:42612: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
+dist/model-serving-minefield-agent-pack.zip:42725: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:42750: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
+dist/model-serving-minefield-agent-pack.zip:42807: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
+dist/model-serving-minefield-agent-pack.zip:42834: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
+dist/model-serving-minefield-agent-pack.zip:43049: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
+dist/model-serving-minefield-agent-pack.zip:45605: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
+dist/model-serving-minefield-agent-pack.zip:45873: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
+dist/model-serving-minefield-agent-pack.zip:46107: reviewed generated mirror of a public integration reference reviewed in source; no private deployment data is present.
+dist/model-serving-minefield-agent-pack.zip:45890: reviewed generated mirror of a public integration reference reviewed in source; no private deployment data is present.
+dist/model-serving-minefield-agent-pack.zip:46131: reviewed generated mirror of a public integration reference reviewed in source; no private deployment data is present.
 dist/model-serving-minefield-agent-pack.zip:45894: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
-dist/model-serving-minefield-agent-pack.zip:45899: reviewed generated mirror of a public integration reference reviewed in source; no private deployment data is present.
-dist/model-serving-minefield-agent-pack.zip:45921: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
-dist/model-serving-minefield-agent-pack.zip:45922: reviewed generated mirror of a source line already adjudicated as a public integration reference; no private deployment data is present.
-dist/model-serving-minefield-agent-pack.zip:45935: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
-dist/model-serving-minefield-agent-pack.zip:66071: reviewed generated mirror of a source line already adjudicated as a public integration reference; no private deployment data is present.
-dist/model-serving-minefield-agent-pack.zip:66691: reviewed regenerated derived surface (bundle, registry index, skill or generator source) carrying already-adjudicated public entry text; no private data.
+dist/model-serving-minefield-agent-pack.zip:45913: reviewed generated mirror of a public integration reference reviewed in source; no private deployment data is present.
+dist/model-serving-minefield-agent-pack.zip:45920: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
+dist/model-serving-minefield-agent-pack.zip:46115: reviewed generated mirror of a source line already adjudicated as a public integration reference; no private deployment data is present.
+dist/model-serving-minefield-agent-pack.zip:46174: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 165-166; the source tree adds no new hits.
+dist/model-serving-minefield-agent-pack.zip:66658: reviewed generated mirror of a source line already adjudicated as a public integration reference; no private deployment data is present.
+dist/model-serving-minefield-agent-pack.zip:67187: reviewed regenerated derived surface (bundle, registry index, skill or generator source) carrying already-adjudicated public entry text; no private data.
 dist/model-serving-minefield-agent-pack.zip:68205: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 167-168; the source tree adds no new hits.
 dist/model-serving-minefield-agent-pack.zip:68206: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 167-168; the source tree adds no new hits.
 dist/model-serving-minefield-agent-pack.zip:68248: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 167-168; the source tree adds no new hits.
@@ -179,20 +169,18 @@ leads/README.md:28: reviewed style-only punctuation / public image label in publ
 leads/README.md:29: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
 leads/README.md:30: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
 llms.txt:63: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-minefield/api.py:658: reviewed public integration reference required by this feature; no private deployment data is present.
-minefield/data/MINEFIELD_REGISTRY.json:6798: reviewed regenerated derived surface (bundle, registry index, skill or generator source) carrying already-adjudicated public entry text; no private data.
-minefield/data/MINEFIELD_REGISTRY.json:6813: reviewed style-only punctuation in public evidence, generated mirror, package payload, or product prose; no private data is present.
-minefield/data/MINEFIELD_REGISTRY.json:8293: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
-minefield/data/MINEFIELD_REGISTRY.json:8833: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-minefield/data/MINEFIELD_REGISTRY.json:8889: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-minefield/data/MINEFIELD_REGISTRY.json:8914: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-minefield/data/MINEFIELD_REGISTRY.json:8972: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-minefield/data/MINEFIELD_REGISTRY.json:8997: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-minefield/data/MINEFIELD_REGISTRY.json:9054: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
-minefield/data/MINEFIELD_REGISTRY.json:9080: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-minefield/data/MINEFIELD_REGISTRY.json:9128: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-minefield/generator.py:226: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
-minefield/generator.py:268: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
+minefield/api.py:663: reviewed public integration reference required by this feature; no private deployment data is present.
+minefield/data/MINEFIELD_REGISTRY.json:6893: reviewed regenerated derived surface (bundle, registry index, skill or generator source) carrying already-adjudicated public entry text; no private data.
+minefield/data/MINEFIELD_REGISTRY.json:6908: reviewed style-only punctuation in public evidence, generated mirror, package payload, or product prose; no private data is present.
+minefield/data/MINEFIELD_REGISTRY.json:8408: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
+minefield/data/MINEFIELD_REGISTRY.json:8956: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+minefield/data/MINEFIELD_REGISTRY.json:9013: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+minefield/data/MINEFIELD_REGISTRY.json:9038: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+minefield/data/MINEFIELD_REGISTRY.json:9097: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+minefield/data/MINEFIELD_REGISTRY.json:9206: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+minefield/data/MINEFIELD_REGISTRY.json:9255: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+minefield/generator.py:235: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
+minefield/generator.py:277: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
 models/README.md:28: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
 models/qwen3.8-27b.md:1: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
 models/qwen3.8-27b.md:30: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
@@ -218,11 +206,11 @@ skills/model-serving-minefield/SKILL.md:46: reviewed style-only punctuation / pu
 skills/model-serving-minefield/SKILL.md:97: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
 skills/model-serving-minefield/SKILL.md:98: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
 skills/model-serving-minefield/references/agent-bundle.md:5: reviewed style-only punctuation in public evidence, generated mirror, package payload, or product prose; no private data is present.
-skills/model-serving-minefield/references/agent-bundle.md:473: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
-skills/model-serving-minefield/references/agent-bundle.md:474: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
-skills/model-serving-minefield/references/agent-bundle.md:477: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
-skills/model-serving-minefield/references/agent-bundle.md:493: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
-skills/model-serving-minefield/references/agent-bundle.md:496: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
+skills/model-serving-minefield/references/agent-bundle.md:382: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
+skills/model-serving-minefield/references/agent-bundle.md:383: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
+skills/model-serving-minefield/references/agent-bundle.md:386: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
+skills/model-serving-minefield/references/agent-bundle.md:402: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
+skills/model-serving-minefield/references/agent-bundle.md:405: reviewed style-only punctuation / public image label in published evidence or generated package mirror; no private data is present.
 tests/run_hermes_v019_acceptance.py:1: reviewed public integration reference required by this feature; no private deployment data is present.
 tests/run_hermes_v019_acceptance.py:42: reviewed public integration reference after adding the refutation acceptance case; no private deployment data is present.
 tests/run_hermes_v019_acceptance.py:110: reviewed public integration reference after adding the refutation acceptance case; no private deployment data is present.
@@ -255,8 +243,6 @@ traps/template/25-empty-think-blocks-poison-prefix-cache.md:84: reviewed public 
 traps/versioning/131-hf-refs-file-breaks-offline-resolution.md:38: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
 upstream/U20-gb10-direct-qsfp-single-hca-half-bandwidth.md:13: reviewed public vendor/image string dspark-vllm-gx10 / GX10-class hardware label in published evidence or generated registry mirrors; not a private hostname.
 upstream/U38-docker-systemd-daemon-reload-revokes-gpu-devices.md:40: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-web/registry-data.js:1: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 167-168; the source tree adds no new hits.
-web/registry-data.js:2: generated mirror of reviewed source text (trap entries and docs); regenerated for traps 167-168; the source tree adds no new hits.
 docs/HERMES_SETUP.md:0: reviewed public integration filename required by this feature; no private deployment data is present.
 tests/fixtures/hermes_v019_cases.json:0: reviewed public integration filename required by this feature; no private deployment data is present.
 tests/run_hermes_v019_acceptance.py:0: reviewed public integration filename required by this feature; no private deployment data is present.
