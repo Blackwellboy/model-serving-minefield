@@ -180,8 +180,11 @@ def _capabilities_for_stack(stack: str, *, hf_repo: Optional[str], explicit: Opt
     # Tools/multimodal are probed opportunistically; treat as available unless caller disables.
     caps.add("tools")
     if explicit is not None:
-        return tuple(sorted(set(explicit)))
-    if stack in {"llamacpp", "vllm", "sglang", "ollama", "unknown", "openai-compatible"}:
+        caps = set(explicit)
+        if hf_repo:
+            caps.add("hf_repo")  # an explicit list must not silently drop the HF probes
+        return tuple(sorted(caps))
+    if stack in {"llama.cpp", "llamacpp", "vllm", "sglang", "ollama", "unknown", "openai-compatible"}:
         caps.add("tools")
     if hf_repo:
         caps.add("hf_repo")
@@ -334,7 +337,9 @@ def plan_checks(
     skipped: list[SkippedProbe] = []
     used = 0
     preferred = {
-        str(item).zfill(2) for item in (preferred_trap_ids or ())
+        str(item).zfill(2) for item in (
+            [preferred_trap_ids] if isinstance(preferred_trap_ids, (str, int))
+            else (preferred_trap_ids or ()))
         if item is not None
     }
 

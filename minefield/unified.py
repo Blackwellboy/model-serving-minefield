@@ -158,7 +158,8 @@ def diagnose_environment(
                 "trap_id": trap_id,
                 "title": entry.get("title", ""),
                 "source_path": entry.get("source_path"),
-                "evidence_status": entry.get("evidence_status"),
+                # Compiled entries carry the verbatim status under "status".
+                "evidence_status": entry.get("evidence_status") or entry.get("status"),
                 "confirmation_check": entry.get("check", ""),
                 "signals": [],
                 "_score": 0.0,
