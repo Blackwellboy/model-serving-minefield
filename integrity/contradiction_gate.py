@@ -123,7 +123,12 @@ def one_hop(path, text, root):
         if tgt.startswith("../../issues"):
             continue
         p = os.path.normpath(os.path.join(base, tgt))
-        if not p.startswith(root) or p == path:
+        # commonpath, not startswith: /repo-other must not count as inside /repo.
+        try:
+            inside = os.path.commonpath([os.path.abspath(p), os.path.abspath(root)]) == os.path.abspath(root)
+        except ValueError:  # different drives on Windows
+            inside = False
+        if not inside or p == path:
             continue
         if os.path.isdir(p):
             p = os.path.join(p, "README.md")
