@@ -207,7 +207,10 @@ def render_scan(report: dict[str, Any], titles: dict[str, dict[str, str]], *,
             out.append(f"     {style.dim('read:  ')}{REPO_URL + meta['source_path']}")
     notes = report.get("notes") or []
     if notes:
-        out += ["", style.dim("Notes:")] + [style.dim(f"  - {_clip(n, width - 6)}") for n in notes[:12]]
+        shown = notes[:12]
+        out += ["", style.dim("Notes:")] + [style.dim(f"  - {_clip(n, width - 6)}") for n in shown]
+        if len(notes) > len(shown):
+            out.append(style.dim(f"  ... ({len(notes) - len(shown)} more; see --json)"))
     if findings:
         out += ["", style.bold("Next step: ") + "open each linked entry and run its check on your setup "
                 "before changing anything."]
@@ -295,6 +298,24 @@ def render_unified_diagnosis(
     clean = report.get("live_checked_clean_traps") or []
     if clean:
         out += ["", f"Live probes scoped-clean for: {', '.join(clean)}"]
+    could_not = report.get("live_could_not_check_traps") or []
+    if could_not:
+        out += ["", f"Live probes could NOT check: {', '.join(could_not)}"]
+    if scan_report is not None:
+        scan_notes = scan_report.get("notes") or []
+        if scan_notes:
+            out += ["", style.dim("File-scan notes:")] + [
+                style.dim(f"  - {_clip(str(n), 160)}") for n in scan_notes[:8]]
+            if len(scan_notes) > 8:
+                out.append(style.dim(f"  ... ({len(scan_notes) - 8} more; see --json)"))
+    # Two warnings are standing caveats (covered by the footer); the rest
+    # (unreachable endpoint, early stop, conflicting live verdicts) are
+    # specific to this run and must not be dropped.
+    standing = ("Every canonical trap was considered", "Symptom and file-scan matches are leads")
+    warnings = [w for w in (report.get("warnings") or [])
+                if w and not str(w).startswith(standing)]
+    if warnings:
+        out += ["", style.bold("Warnings")] + [f"  - {_clip(str(w), 300)}" for w in warnings]
 
     out += [
         "",

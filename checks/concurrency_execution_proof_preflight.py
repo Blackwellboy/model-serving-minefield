@@ -46,6 +46,8 @@ def _rows(doc):
 
 
 def _finite_number(value, *, allow_zero: bool = True) -> float | None:
+    if isinstance(value, bool):
+        return None
     try:
         num = float(value)
     except (TypeError, ValueError):
@@ -152,7 +154,10 @@ def evaluate(doc):
             wall_ratio = row["batch_wall"] / lower["batch_wall"]
             tps_ratio = row["aggregate_tps"] / lower["aggregate_tps"]
             wall_scales = wall_ratio >= WALL_SCALE_MIN * c_ratio
-            tps_flat = abs(tps_ratio - 1.0) <= FLAT_TPS_TOL
+            # "Not scaling up": flat OR collapsing. A throughput drop while wall
+            # time scales with C is no more proof of concurrent execution than
+            # a flat line is.
+            tps_flat = tps_ratio <= 1.0 + FLAT_TPS_TOL
 
             active_note = ""
             if row.get("active_sequences") is not None and lower.get("active_sequences") is not None:

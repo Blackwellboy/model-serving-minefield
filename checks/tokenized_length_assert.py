@@ -23,6 +23,7 @@ import json
 import sys
 import urllib.error
 import urllib.request
+import uuid
 
 OK, UNREACHABLE, BLOCKING, NOTHING_INSPECTED = 0, 1, 2, 3
 
@@ -31,13 +32,15 @@ _counter = itertools.count()
 
 def fresh_salt():
     """A unique prefix per probe, so no measurement is served from a warm prefix."""
-    return f"[probe {next(_counter)}-{id(object())}] "
+    return f"[probe {next(_counter)}-{uuid.uuid4().hex[:12]}] "
 
 
 def evaluate(measured, target, tolerance):
     """Pure core. `measured` is the server-reported token count, or None if never measured."""
     if measured is None:
         return NOTHING_INSPECTED, ["  no token count was obtained; nothing was inspected"]
+    if isinstance(target, bool) or not isinstance(target, (int, float)) or target <= 0:
+        return NOTHING_INSPECTED, [f"  target must be a positive token count (got {target!r})"]
     drift = (measured - target) / target
     lines = [f"  measured prompt tokens     : {measured}",
              f"  target                     : {target}",

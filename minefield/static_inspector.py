@@ -47,7 +47,7 @@ RULES = tuple(Rule(*rule) for rule in (
     # Launch-command and container rules (0.2.1). Each names the setting the
     # trap entry identifies; each is advisory until the running process is
     # checked.
-    ("13", r"(?:--gpu-memory-utilization|gpu_memory_utilization)[\s=:\"']+0?\.(?:8[5-9]|9\d)\b",
+    ("13", r"(?:--gpu-memory-utilization|gpu_memory_utilization)[\s=:\"']+(?:0?\.(?:8[5-9]|9)\d*|1(?:\.0+)?)(?![\d.])",
      "requiring-runtime-confirmation",
      "A high GPU memory fraction is set. On unified-memory machines (DGX Spark/GB10, GH200, Apple) "
      "it can starve the OS; pin the KV cache in bytes instead.",
@@ -81,7 +81,8 @@ RULES = tuple(Rule(*rule) for rule in (
     ("122", r"[\"']method[\"']\s*:\s*[\"'][a-z0-9_]*mtp[\"']",
      "requiring-runtime-confirmation", "MTP speculative decoding with default CUDA graphs. On vLLM 0.27.1 FULL "
      "capture has corrupted Qwen3.8 MTP verification without errors.",
-     r"vllm", r"enforce[-_]eager|num_speculative_tokens_per_batch_size|PIECEWISE"),
+     r"vllm", r"enforce[-_]eager(?![-_=:\s\"']+false)|num_speculative_tokens_per_batch_size"
+     r"|(?<![A-Za-z0-9_])PIECEWISE\b"),
     ("127", r"-\s*[\"']?[^\s:\"'#]+\.py:[^\s:\"']*(?:site|dist)-packages[^\s:\"']*\.py",
      "suspicious", "A single .py file is bind-mounted over a module inside the image; an image update can "
      "turn that into a crash loop."),
@@ -172,7 +173,7 @@ def _safe_file(path: Path, allowed_roots: list[Path] | None) -> Path:
     if path.is_symlink():
         raise ValueError(f"symlink input is refused: {path}")
     resolved = path.resolve(strict=True)
-    if allowed_roots and not any(
+    if allowed_roots is not None and not any(
         resolved == root.resolve() or root.resolve() in resolved.parents
         for root in allowed_roots
     ):
@@ -196,7 +197,7 @@ def _read_text_file(path: Path, allowed_roots: list[Path] | None) -> tuple[Path,
 
 
 def inspect_files(paths: list[str], allowed_roots: list[str] | None = None) -> dict[str, Any]:
-    roots = [Path(root) for root in allowed_roots] if allowed_roots else None
+    roots = [Path(root) for root in allowed_roots] if allowed_roots is not None else None
     findings = []
     truncations = []
     for raw_path in paths:

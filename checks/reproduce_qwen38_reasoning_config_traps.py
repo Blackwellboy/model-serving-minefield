@@ -12,7 +12,10 @@ No GPU and no model weights are required.
 Run:
   python3 checks/reproduce_qwen38_reasoning_config_traps.py
 
-Exit 0 only if every published claim PASSes.
+Exit 0 only if every published claim PASSes. Exit 1 if jinja2 is missing,
+2 if a claim fails (including a fixture whose SHA-256 does not match the pin,
+which is never rendered), 3 if the fixture is missing (nothing inspected).
+The template is rendered only in jinja2's immutable sandbox.
 """
 from __future__ import annotations
 
@@ -25,9 +28,12 @@ from pathlib import Path
 # installing package deps. Contract callables are stdlib-only; main() requires
 # jinja2 and fails loudly if it is missing.
 try:
-    from jinja2 import Environment, BaseLoader, StrictUndefined
+    from jinja2 import BaseLoader, StrictUndefined
+    from jinja2.ext import loopcontrols
+    from jinja2.sandbox import ImmutableSandboxedEnvironment as Environment
 except ImportError:  # pragma: no cover
     Environment = None  # type: ignore[misc, assignment]
+    loopcontrols = None  # type: ignore[misc, assignment]
     BaseLoader = None  # type: ignore[misc, assignment]
     StrictUndefined = None  # type: ignore[misc, assignment]
 
@@ -100,6 +106,7 @@ def make_env(template_text: str):
         autoescape=False,
         trim_blocks=False,
         lstrip_blocks=False,
+        extensions=[loopcontrols],
     )
 
     def raise_exception(msg: str):
@@ -175,11 +182,11 @@ def main() -> int:
 
     if Environment is None:
         print("FAIL: jinja2 is required (pip install jinja2)")
-        return 2
+        return 1
 
     if not FIXTURE.exists():
         print(f"FAIL: missing fixture {FIXTURE}")
-        return 2
+        return NOTHING_INSPECTED
 
     fixture_sha = sha256_file(FIXTURE)
     claim(
@@ -187,6 +194,11 @@ def main() -> int:
         fixture_sha == EXPECTED_SHA,
         f"got={fixture_sha}",
     )
+    if fixture_sha != EXPECTED_SHA:
+        # A fixture that is not the pinned file is not evidence for any claim
+        # below, and it is not rendered.
+        print("FAIL: fixture does not match the pinned SHA-256; not rendering it")
+        return BLOCKING
     template_text = FIXTURE.read_text(encoding="utf-8")
     env = make_env(template_text)
 
@@ -321,7 +333,7 @@ def main() -> int:
     print(f"{len(results) - len(failed)}/{len(results)} claims passed")
     if failed:
         print("FAILED:", ", ".join(failed))
-        return 1
+        return BLOCKING
     print("ALL CLAIMS PASS")
     return 0
 

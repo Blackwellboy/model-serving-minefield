@@ -186,7 +186,7 @@ In a hurry and holding an endpoint? [Run the doctor](#run-the-doctor) against
 it. It is a **thinking-stack preflight, not a minefield doctor**: it has checks
 for **70 of these 168 entries**, weighted toward reasoning fields, templates,
 tool parsing and multimodal handling, and a clean run from it says nothing about
-the other 93. It runs
+the other 98. It runs
 in under a minute and prints its own coverage line at the end of every run so
 you can see exactly how much of the registry it touched, how much it could not
 check on your stack, and how much it never implements.
@@ -427,7 +427,7 @@ curl -sO https://raw.githubusercontent.com/Blackwellboy/model-serving-minefield/
 python3 minefield_doctor.py --base-url http://localhost:8000/v1
 ```
 
-Read-only and bounded: GET probes plus at most 12 small temperature-0
+Read-only and bounded: GET probes plus at most 48 small temperature-0
 completions, nothing sent anywhere but your endpoint. Add
 `--hf-repo org/name` for the checkpoint-config checks, and
 `--hf-revision <tag or commit>` if you serve a pinned revision rather than

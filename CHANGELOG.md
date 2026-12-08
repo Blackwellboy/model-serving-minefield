@@ -6,6 +6,18 @@ CLI/MCP surface or the docs adds an entry at the top of this file, under a
 pull request that changes those paths without touching this file; label it
 `no-changelog` for a change nobody would look for here (typo, CI-only).
 
+## 2026-12-08 - review fixes: sandboxed template renders, no unearned CLEAN, registry compiler
+
+Fixes from a read-only code review, each checked against the code first and each with a regression test (`tests/test_neon_review_2026_12_08.py`, `doctor/tests/test_neon_review_regressions.py`).
+
+- **Security.** The Doctor rendered an endpoint's `/props` `chat_template` with an unsandboxed jinja2 environment when no server render route answered, so a hostile endpoint could run Python on the client. It, `checks/tool_args_dialect_probe.py` and `checks/reproduce_qwen38_reasoning_config_traps.py` now render only in `ImmutableSandboxedEnvironment`; the reproducer never renders a fixture whose SHA-256 does not match its pin. `evidence-preflight` confines artifact refs to `--artifact-root` (no absolute path, `..` or symlink). An explicit empty allowlist now allows nothing instead of everything.
+- **Crash.** `diagnose --mode doctor` crashed after the live run on the Doctor's advisory ids (`mm-surface`); they are reported under `live_advisory_findings`.
+- **False clean verdicts removed.** Doctor traps 03, 07, 19, 26, 58, 68, 72 and 86 no longer report CHECKED AND CLEAN on a failed probe, a timeout, an auth error, a rate limit or a 5xx; trap 86 no longer flags compliant templates whose close token is short. `endpoint_readiness_hierarchy_probe` no longer returns CLEAN for health-only liveness. `vllm_environ_registration_probe`, `dequant_fidelity` and `concurrency_execution_proof_preflight` no longer pass on an empty list, a NaN or a throughput collapse; `vllm_enginecore_orphan_probe` follows the check exit-code contract, and the contract test now requires 2 from every negative control. `evidence-preflight` rejects a negative or boolean `observed_count`. MCP `interpret_doctor_report` reads the Doctor's `traps` list, so `executed_trap_ids` is no longer always empty.
+- **Scanner rules.** Rule 13 catches `--gpu-memory-utilization 0.9` and `1.0`; rule 122 is no longer suppressed by `FULL_AND_PIECEWISE`.
+- **Registry and bundles.** `doctor_coverage.source` names `doctor/minefield_doctor.py`; wrapped Status lines compile whole (trap 06); identifiers keep their underscores (`mlx_lm` is back in trap 12's stacks). `can_prove_clean` is true for 37 Doctor traps, the ones that can reach a clean verdict, not all 70. The lite and skill bundles list the Core 12 only. `dist/SHA256SUMS` uses root-relative paths and verifies with `sha256sum -c`. `agent-bundle --verify` reports stale, new and missing files by name.
+- **Other.** `blind-review` strips anchoring fields at any depth and refuses to emit a packet that still leaks. The open-issue queue gate matches whole issue URLs. The web page's modality filter and search work as labelled. `diagnose` prints its run warnings. README: the Doctor ceiling is 48 completions and it says nothing about the other 98 entries.
+- Registry count and Doctor coverage are unchanged at 168 and 70.
+
 ## 2026-11-22 - secret scan on new commits, ignore rules for weights and secrets
 
 - CI gains a `secret-scan` job: gitleaks (checksum-pinned binary, values redacted) scans only the commits in each push or pull request. `.gitleaks.toml` allowlists known fake-credential fixtures.
@@ -51,7 +63,7 @@ pull request that changes those paths without touching this file; label it
 - `tests/test_offline_detectors.py` used a private-range LAN address as a fixture; rebuilt as `203.0.113.20` (documentation range). No detector depends on the range.
 - `integrity/_proofs/sanitizer_adjudicated.txt`: waivers are keyed by path and line number, so every insertion or regeneration moved them onto other lines. Of 2,301 waivers, 1,573 pointed at the wrong line and 86 at text or files that no longer exist. New `integrity/rekey_adjudications.py` re-keys each waiver to the line that still carries the exact text it was reviewed for (or drops it), never adding one; run it with the last reviewed commit as its base. Then the Hermes Agent / hermes-minefield integration lines added this week were reviewed line by line and waived with the standard reason.
 - `minefield.menu` field `hermes` renamed `slash` (the matching chat command, any harness); schema `minefield.menu.v1` is days old and has no consumer of that field yet.
-- Remaining scanner hits are pre-existing and listed in the PR: the public `dspark-vllm-gx10` image name in generated mirrors, and style-only dash characters.
+- Remaining scanner hits are pre-existing and listed in the PR: a public vendor image name in generated mirrors, and style-only dash characters.
 
 ## 2026-10-15 - trap 164: a thinking-token budget that cuts the reasoning hides the answer
 

@@ -61,6 +61,20 @@ class OpenIssueQueueTests(unittest.TestCase):
         findings = validate_queue(payload, queue, REPO)
         self.assertTrue(any("multiple OPEN sections" in finding for finding in findings))
 
+    def test_issue_number_prefix_does_not_match_longer_number(self):
+        # issues/19 must not be satisfied by a section that only links issues/197.
+        findings = validate_queue([issue(19)], q(1, 197), REPO)
+        self.assertEqual(1, len(findings))
+        self.assertIn("#19 ", findings[0])
+
+    def test_sections_after_closed_do_not_count(self):
+        queue = "## OPEN\n\n---\n\n## CLOSED\n\n" + q(3, 40)
+        self.assertEqual(1, len(validate_queue([issue(40)], queue, REPO)))
+
+    def test_crlf_queue_is_read(self):
+        queue = q(16, 36).replace("\n", "\r\n")
+        self.assertEqual([], validate_queue([issue(36)], queue, REPO))
+
 
 if __name__ == "__main__":
     unittest.main()

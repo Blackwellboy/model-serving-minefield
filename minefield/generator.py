@@ -157,9 +157,18 @@ def _write_if_changed(path: Path, data: bytes) -> None:
 
 
 def _core_ids(root: Path) -> set[str]:
+    """The Core table only: rows before the first '## ' heading.
+
+    The Extended finalists listed further down CORE.md use the same
+    '[NN, title]' link shape and must not be pulled in.
+    """
     import re
     text = (root / "CORE.md").read_text(encoding="utf-8")
-    return set(re.findall(r"\[(\d{2,}),", text))
+    head = re.split(r"(?m)^## ", text, maxsplit=1)[0]
+    ids = set(re.findall(r"(?m)^\|\s*\[(\d{2,}),", head))
+    if len(ids) != 12:
+        raise ValueError(f"CORE.md Core table lists {len(ids)} entries, expected 12")
+    return ids
 
 
 def _load_leads(root: Path) -> dict[str, Any]:
@@ -387,7 +396,11 @@ def build(root: Path = ROOT) -> dict[str, Any]:
     _write_if_changed(dist / "MANIFEST.txt", manifest)
     checksum_files = files + [dist / "MANIFEST.txt"]
     checksums = "\n".join(
-        f"{_hash(_portable_bytes(path))}  {path.relative_to(dist).as_posix() if dist in path.parents else path.relative_to(root).as_posix()}"
+        # Every path is repo-root-relative (as in the agent-pack zip), so
+        # `sha256sum -c dist/SHA256SUMS` works from the repo root or from the
+        # unpacked zip. Mixing dist-relative and root-relative paths made it
+        # fail from every directory.
+        f"{_hash(_portable_bytes(path))}  {path.relative_to(root).as_posix()}"
         for path in sorted(checksum_files, key=lambda item: item.as_posix())
     ) + "\n"
     _write_if_changed(dist / "SHA256SUMS", checksums.encode())
@@ -415,8 +428,13 @@ def build(root: Path = ROOT) -> dict[str, Any]:
 
 
 def verify(root: Path = ROOT) -> dict[str, Any]:
-    tracked_outputs = [
-        *sorted((root / "dist").glob("*")),
+    """Rebuild and fail if any generated artefact changed, appeared or vanished.
+
+    The rebuild writes the fresh artefacts in place (so a second call would
+    pass); the failure names every path that differed so the caller can see
+    what was stale.
+    """
+    fixed_outputs = [
         root / "registry" / "diagnostic_coverage.json",
         root / "registry" / "guided_experiments.json",
         root / "minefield" / "data" / "MINEFIELD_REGISTRY.json",
@@ -425,18 +443,24 @@ def verify(root: Path = ROOT) -> dict[str, Any]:
         root / "skills" / "model-serving-minefield" / "references" / "agent-bundle.md",
         root / "web" / "registry-data.js",
     ]
-    before = {
-        path.relative_to(root).as_posix(): _hash(path.read_bytes())
-        for path in tracked_outputs
-        if path.is_file()
-    }
+
+    def snapshot() -> dict[str, str]:
+        paths = [*sorted((root / "dist").glob("*")), *fixed_outputs]
+        return {
+            path.relative_to(root).as_posix(): _hash(_portable_bytes(path))
+            for path in paths
+            if path.is_file()
+        }
+
+    before = snapshot()
     result = build(root)
-    after = {
-        path.relative_to(root).as_posix(): _hash(path.read_bytes())
-        for path in tracked_outputs
-        if path.is_file()
-    }
-    if before and before != after:
-        raise RuntimeError("generated artefacts were stale")
+    after = snapshot()
+    if not before:
+        raise RuntimeError("no generated artefacts were present to verify")
+    if before != after:
+        changed = sorted(
+            key for key in set(before) | set(after) if before.get(key) != after.get(key)
+        )
+        raise RuntimeError("generated artefacts were stale: " + ", ".join(changed))
     result["deterministic"] = True
     return result

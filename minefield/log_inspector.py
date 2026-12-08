@@ -107,7 +107,7 @@ def signatures_in_text(text: str) -> dict[str, str]:
 
 
 def inspect_logs(paths: list[str], allowed_roots: list[str] | None = None) -> dict[str, Any]:
-    roots = [Path(root) for root in allowed_roots] if allowed_roots else None
+    roots = [Path(root) for root in allowed_roots] if allowed_roots is not None else None
     findings = []
     truncations = []
     for raw_path in paths:

@@ -52,8 +52,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: install minefield
-        # Pin what you install. Until the package is on PyPI, install from a
-        # commit instead: "git+https://github.com/Blackwellboy/model-serving-minefield@<commit>"
+        # Pin what you install. To pin an exact build rather than a version
+        # range, install from a commit: "git+https://github.com/Blackwellboy/model-serving-minefield@<commit>"
         run: python -m pip install "model-serving-minefield>=0.2.1,<0.3"
       - name: scan the changed launch files
         env:
