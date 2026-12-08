@@ -61,6 +61,34 @@ def _sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def _contained_artifact(ref: Any, artifact_root: Path | None) -> Path | None:
+    """Resolve an artifact ref strictly inside the artifact root.
+
+    The packet is untrusted, so an absolute path, a '..' escape or a symlink
+    would turn the hash check into an existence and SHA-256 oracle for any file
+    the caller can read. Returns None for any of those.
+    """
+    if not isinstance(ref, str) or not ref.strip():
+        return None
+    rel = Path(ref)
+    if rel.is_absolute() or rel.drive or ".." in rel.parts:
+        return None
+    root = (artifact_root or Path(".")).resolve()
+    candidate = root / rel
+    probe = root
+    for part in rel.parts:
+        probe = probe / part
+        if probe.is_symlink():
+            return None
+    try:
+        resolved = candidate.resolve()
+    except OSError:
+        return None
+    if resolved != root and root not in resolved.parents:
+        return None
+    return candidate
+
+
 def load_packet(path: Path | str) -> dict[str, Any]:
     p = Path(path)
     return json.loads(p.read_text(encoding="utf-8"))
@@ -126,7 +154,7 @@ def preflight(
     else:
         observations += 1
         token = rev.strip()
-        if token in MOVING_REVISION_TOKENS or token.lower() in MOVING_REVISION_TOKENS:
+        if token.lower() in {t.lower() for t in MOVING_REVISION_TOKENS}:
             note(
                 "FAIL",
                 "MOVING_REVISION_ONLY",
@@ -232,10 +260,16 @@ def preflight(
     if "observed_count" not in execution:
         note("FAIL", "OBSERVED_COUNT_MISSING", "execution.observed_count required")
     else:
+        raw_oc = execution["observed_count"]
         try:
-            oc = int(execution["observed_count"])
+            if isinstance(raw_oc, bool):
+                raise TypeError("bool is not a count")
+            oc = int(raw_oc)
+            if oc < 0:
+                raise ValueError("negative count")
         except (TypeError, ValueError):
-            note("FAIL", "OBSERVED_COUNT_INVALID", "observed_count must be an integer")
+            note("FAIL", "OBSERVED_COUNT_INVALID",
+                 "observed_count must be a non-negative integer")
             oc = -1
         else:
             observations += max(oc, 0)
@@ -243,7 +277,7 @@ def preflight(
                 "HOLD", "INCOMPLETE", "MINING_QUESTION", "REJECT_DUPLICATE",
             ):
                 # Zero observation cannot silently PASS substantive disposition
-                if claim.get("evidence_status", "").startswith("reproduced"):
+                if str(claim.get("evidence_status") or "").startswith("reproduced"):
                     note(
                         "FAIL",
                         "ZERO_OBSERVATION_PASS",
@@ -363,11 +397,21 @@ def preflight(
             artifact_hash_results.append({"ref": ref, "result": "MALFORMED"})
         else:
             # Verify when caller claims bytes are available; otherwise format-only.
+            candidate = None
             if art.get("bytes_available_locally") and ref:
-                candidate = Path(ref)
-                if not candidate.is_absolute():
-                    root = artifact_root or Path(".")
-                    candidate = root / ref
+                candidate = _contained_artifact(ref, artifact_root)
+                if candidate is None:
+                    note(
+                        "FAIL",
+                        "ARTIFACT_REF_OUTSIDE_ROOT",
+                        f"artifacts[{i}].ref must be a relative path inside the artifact "
+                        "root (no absolute path, '..' escape or symlink)",
+                        ref=str(ref),
+                    )
+                    artifact_hash_results.append({
+                        "ref": str(ref), "result": "ARTIFACT_REF_OUTSIDE_ROOT",
+                    })
+            if candidate is not None:
                 if candidate.is_file():
                     dig = _sha256_file(candidate)
                     if dig == sha:
@@ -395,7 +439,7 @@ def preflight(
                     artifact_hash_results.append({
                         "ref": ref, "result": "ARTIFACT_HASH_UNVERIFIED",
                     })
-            else:
+            elif not (art.get("bytes_available_locally") and ref):
                 # Present format-valid hash, bytes not checked
                 artifact_hash_results.append({
                     "ref": ref, "result": "HASH_FORMAT_OK_BYTES_NOT_CHECKED",
@@ -443,14 +487,18 @@ def preflight(
         review.get("waiver_reason") or ""
     ).strip():
         note("FAIL", "WAIVER_REASON_MISSING", "waiver_reason required when review is waived")
-    roles = [
-        (review.get("proposer") or "").strip(),
-        (review.get("reproducer") or "").strip(),
-        (review.get("falsifier") or "").strip(),
-        (review.get("adjudicator") or "").strip(),
-    ]
+    def _actor(field: str) -> str:
+        value = review.get(field)
+        return value.strip().lower() if isinstance(value, str) else ""
+
+    roles = [_actor("proposer"), _actor("reproducer"), _actor("falsifier"), _actor("adjudicator")]
     roles_nonempty = [r for r in roles if r]
-    same_actor = len(set(roles_nonempty)) == 1 and len(roles_nonempty) >= 3
+    # Self-review: one actor fills every role, or the proposer also falsifies or
+    # adjudicates their own claim (a different reproducer does not change that).
+    # Actor names compare case-insensitively.
+    same_actor = (len(set(roles_nonempty)) == 1 and len(roles_nonempty) >= 3) or (
+        bool(roles[0]) and roles[0] in {roles[2], roles[3]}
+    )
     if same_actor and claim.get("disposition") in promotion_dispositions:
         if indep == "INDEPENDENT_REVIEW_PASS":
             note(
