@@ -95,7 +95,8 @@ def _token_text(value: Any) -> str:
 
 
 def _within(path: Path, allowed_roots: list[str] | None) -> bool:
-    if not allowed_roots:
+    # None means unrestricted; an explicit empty list allows nothing.
+    if allowed_roots is None:
         return True
     resolved = path.resolve()
     roots = [Path(root).resolve() for root in allowed_roots]
@@ -120,6 +121,8 @@ def load_template(path: str | Path, allowed_roots: list[str] | None = None) -> d
         try:
             tok_cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
         except (ValueError, UnicodeDecodeError):
+            tok_cfg = {}
+        if not isinstance(tok_cfg, dict):
             tok_cfg = {}
     result = {
         "source": None,
@@ -149,9 +152,16 @@ def load_template(path: str | Path, allowed_roots: list[str] | None = None) -> d
     if isinstance(template, str) and template.strip():
         result.update(source=template, origin="tokenizer_config.json:chat_template")
         return result
-    result["python_encoder"] = any(
-        p.suffix == ".py" and "encod" in p.name.lower() for p in folder.iterdir() if p.is_file()
-    )
+    # The folder listing is only read when the folder itself is inside the
+    # allowed roots: allowing one file must not expose its siblings.
+    if _within(folder, allowed_roots):
+        try:
+            result["python_encoder"] = any(
+                p.suffix == ".py" and "encod" in p.name.lower()
+                for p in folder.iterdir() if p.is_file() and not p.is_symlink()
+            )
+        except OSError:
+            result["python_encoder"] = False
     return result
 
 

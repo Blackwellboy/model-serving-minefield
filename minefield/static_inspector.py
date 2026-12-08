@@ -173,7 +173,7 @@ def _safe_file(path: Path, allowed_roots: list[Path] | None) -> Path:
     if path.is_symlink():
         raise ValueError(f"symlink input is refused: {path}")
     resolved = path.resolve(strict=True)
-    if allowed_roots and not any(
+    if allowed_roots is not None and not any(
         resolved == root.resolve() or root.resolve() in resolved.parents
         for root in allowed_roots
     ):
@@ -197,7 +197,7 @@ def _read_text_file(path: Path, allowed_roots: list[Path] | None) -> tuple[Path,
 
 
 def inspect_files(paths: list[str], allowed_roots: list[str] | None = None) -> dict[str, Any]:
-    roots = [Path(root) for root in allowed_roots] if allowed_roots else None
+    roots = [Path(root) for root in allowed_roots] if allowed_roots is not None else None
     findings = []
     truncations = []
     for raw_path in paths:

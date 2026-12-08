@@ -4,7 +4,11 @@ All offline. Endpoint operations are mocked; no network is contacted.
 """
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
+import json
+import math
 import os
 import re
 import tempfile
@@ -203,12 +207,14 @@ class SandboxedCheckScripts(unittest.TestCase):
     def test_qwen38_reproducer_refuses_tampered_fixture(self):
         mod = _load_check("reproduce_qwen38_reasoning_config_traps")
         with patch.object(mod, "EXPECTED_SHA", "0" * 64), \
-                patch.object(mod, "make_env", side_effect=AssertionError("rendered")):
+                patch.object(mod, "make_env", side_effect=AssertionError("rendered")), \
+                contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(mod.main(), mod.BLOCKING)
 
     def test_qwen38_reproducer_missing_fixture_is_nothing_inspected(self):
         mod = _load_check("reproduce_qwen38_reasoning_config_traps")
-        with patch.object(mod, "FIXTURE", ROOT / "checks" / "no-such-fixture.jinja"):
+        with patch.object(mod, "FIXTURE", ROOT / "checks" / "no-such-fixture.jinja"), \
+                contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(mod.main(), mod.NOTHING_INSPECTED)
 
 
@@ -220,6 +226,135 @@ class ReadinessHealthOnly(unittest.TestCase):
         code, rep = mod.evaluate({"health_200": True})
         self.assertEqual(code, mod.NOTHING)
         self.assertNotEqual(rep["status"], "CLEAN")
+
+
+class BlindReviewLeaks(unittest.TestCase):
+    """1.16: anchoring keys are stripped and checked at any depth."""
+
+    def test_nested_anchoring_keys_are_stripped(self):
+        from minefield.blind_review import assert_no_leak, derive_blind_packet
+        full = load_packet(EXAMPLES / "pass.example.json")
+        full["controls"]["final_verdict"] = "it is real"
+        full["artifacts"][0]["adjudicator_conclusion"] = "confirmed"
+        full["hypothesis"]["notes"] = [{"persuasive_summary": "trust me"}]
+        wrapper = derive_blind_packet(full)
+        self.assertEqual(assert_no_leak(wrapper), [])
+        raw = json.dumps(wrapper)
+        for key in ("final_verdict", "adjudicator_conclusion", "persuasive_summary"):
+            self.assertNotIn(key, raw)
+
+    def test_leak_check_sees_nested_keys(self):
+        from minefield.blind_review import assert_no_leak
+        leaks = assert_no_leak({"packet": {"review": {"x": [{"final_verdict": 1}]}}})
+        self.assertTrue(any("final_verdict" in leak for leak in leaks))
+
+    def test_cli_does_not_write_a_leaking_packet(self):
+        from minefield.cli import main
+        with tempfile.TemporaryDirectory() as td:
+            packet = Path(td) / "p.json"
+            packet.write_text(json.dumps(load_packet(EXAMPLES / "pass.example.json")),
+                              encoding="utf-8")
+            out = Path(td) / "blind.json"
+            with patch("minefield.blind_review.assert_no_leak", return_value=["x leaked"]), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                rc = main(["blind-review", "--packet", str(packet), "--out", str(out)])
+            self.assertEqual(rc, 2)
+            self.assertFalse(out.exists())
+
+
+class InlineSystemPaths(unittest.TestCase):
+    """1.17: symlinks are refused before resolve(); unclosed spans stay bounded."""
+
+    @unittest.skipIf(os.name == "nt", "symlinks need privileges on Windows")
+    def test_symlinked_template_and_manifest_are_refused(self):
+        from minefield.inline_system import EvidenceError, inspect_template, load_manifest
+        with tempfile.TemporaryDirectory() as td:
+            real = Path(td) / "real.json"
+            real.write_text("{}", encoding="utf-8")
+            link = Path(td) / "link.json"
+            link.symlink_to(real)
+            with self.assertRaises(EvidenceError):
+                inspect_template(link)
+            with self.assertRaises(EvidenceError):
+                load_manifest(link)
+
+    def test_unclosed_assistant_span_is_bounded_by_next_marker(self):
+        from minefield.inline_system import _spans
+        markers = [{"role": "assistant", "open": "<A>", "close": "</A>"},
+                   {"role": "user", "open": "<U>", "close": "</U>"}]
+        spans, invalid = _spans("<A>reply<U>question</U>", markers)
+        self.assertEqual(invalid, [])
+        self.assertEqual(spans[0]["end"], 8)
+        spans, _ = _spans("<A>reply<U>q</U></A>", markers)
+        self.assertEqual(spans[0]["end"], 8)
+
+
+class StandaloneCheckFixes(unittest.TestCase):
+    """1.19: exit-code contract, vacuous CLEANs and NaN passes in checks/."""
+
+    def test_orphan_probe_uses_repo_contract_codes(self):
+        mod = _load_check("vllm_enginecore_orphan_probe")
+        self.assertEqual((mod.OK, mod.UNREACHABLE, mod.BLOCKING, mod.NOTHING), (0, 1, 2, 3))
+        self.assertEqual(mod.NEGATIVE_CONTROLS[0][1](), 2)
+        self.assertEqual(mod.EMPTY_SET_CONTROL[1](), 3)
+        self.assertEqual(mod.evaluate({"api_server_killed": True, "engine_core_pid_alive": True,
+                                       "engine_core_gpu_mem_held_mb": float("nan")})[0], 3)
+
+    def test_empty_configured_env_is_not_clean(self):
+        mod = _load_check("vllm_environ_registration_probe")
+        code, rep = mod.evaluate({"configured_vllm_env": [], "registered_vllm_env": ["VLLM_USE_V1"]})
+        self.assertEqual(code, mod.NOTHING)
+
+    def test_nan_cosine_is_blocking(self):
+        mod = _load_check("dequant_fidelity")
+        for rows in ([("a", 0.999), ("b", math.nan)], [("a", math.nan), ("b", 0.999)]):
+            with self.subTest(rows=rows):
+                self.assertEqual(mod.evaluate_cosines(rows, 0.98)[0], mod.BLOCKING)
+
+    def test_throughput_collapse_is_not_execution_proof(self):
+        mod = _load_check("concurrency_execution_proof_preflight")
+        rows = [{"concurrency": 1, "batch_wall": 10.0, "aggregate_tps": 100.0},
+                {"concurrency": 4, "batch_wall": 40.0, "aggregate_tps": 60.0}]
+        self.assertEqual(mod.evaluate(rows)[0], mod.BLOCKING)
+        rows[1]["concurrency"] = True
+        self.assertEqual(mod.evaluate(rows)[0], mod.BLOCKING)
+
+    def test_zero_target_does_not_divide_by_zero(self):
+        mod = _load_check("tokenized_length_assert")
+        self.assertEqual(mod.evaluate(100, 0, 0.05)[0], mod.NOTHING_INSPECTED)
+
+
+class EmptyAllowlistDeniesAll(unittest.TestCase):
+    """1.21: an explicit empty allowlist is not unrestricted access."""
+
+    def test_empty_allowlist_refuses_files(self):
+        from minefield.log_inspector import inspect_logs
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "launch.sh"
+            p.write_text("vllm serve m --gpu-memory-utilization 0.95\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                inspect_files([str(p)], allowed_roots=[])
+            with self.assertRaises(ValueError):
+                inspect_logs([str(p)], allowed_roots=[])
+            self.assertIn("13", {f["trap_id"] for f in inspect_files([str(p)])["findings"]})
+
+    def test_allowing_one_file_does_not_list_its_folder(self):
+        from minefield.template_inspector import load_template
+        with tempfile.TemporaryDirectory() as td:
+            folder = Path(td)
+            (folder / "tokenizer_config.json").write_text(json.dumps({"bos_token": "<s>"}),
+                                                          encoding="utf-8")
+            (folder / "encoding_dsv4.py").write_text("x = 1\n", encoding="utf-8")
+            cfg = folder / "tokenizer_config.json"
+            self.assertFalse(load_template(cfg, [str(cfg)])["python_encoder"])
+            self.assertTrue(load_template(cfg, [str(folder)])["python_encoder"])
+
+    def test_non_dict_tokenizer_config_does_not_crash(self):
+        from minefield.template_inspector import load_template
+        with tempfile.TemporaryDirectory() as td:
+            cfg = Path(td) / "tokenizer_config.json"
+            cfg.write_text("[1, 2]", encoding="utf-8")
+            self.assertIsNone(load_template(cfg)["source"])
 
 
 if __name__ == "__main__":
