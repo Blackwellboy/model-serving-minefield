@@ -246,3 +246,25 @@ upstream/U38-docker-systemd-daemon-reload-revokes-gpu-devices.md:40: reviewed pu
 docs/HERMES_SETUP.md:0: reviewed public integration filename required by this feature; no private deployment data is present.
 tests/fixtures/hermes_v019_cases.json:0: reviewed public integration filename required by this feature; no private deployment data is present.
 tests/run_hermes_v019_acceptance.py:0: reviewed public integration filename required by this feature; no private deployment data is present.
+
+# 2026-12-08 NEON review fixes: regenerated mirrors shifted line keys; public Anemll image name dspark-vllm-gx10 (not private fleet identity)
+web/registry-data.js:1: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+minefield/data/MINEFIELD_REGISTRY.json:9122: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+minefield/data/MINEFIELD_REGISTRY.json:9180: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_REGISTRY.min.json:1: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_AGENT_BUNDLE.json:27100: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_AGENT_BUNDLE.json:27158: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:27231: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:27315: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:27373: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:27448: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:42832: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:42891: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:42916: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:42974: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:43000: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:45592: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:68708: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_AGENT_BUNDLE.md:1990: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_REGISTRY.json:9122: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/MINEFIELD_REGISTRY.json:9180: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.

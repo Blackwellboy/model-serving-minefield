@@ -63,7 +63,7 @@ Fixes from a read-only code review, each checked against the code first and each
 - `tests/test_offline_detectors.py` used a private-range LAN address as a fixture; rebuilt as `203.0.113.20` (documentation range). No detector depends on the range.
 - `integrity/_proofs/sanitizer_adjudicated.txt`: waivers are keyed by path and line number, so every insertion or regeneration moved them onto other lines. Of 2,301 waivers, 1,573 pointed at the wrong line and 86 at text or files that no longer exist. New `integrity/rekey_adjudications.py` re-keys each waiver to the line that still carries the exact text it was reviewed for (or drops it), never adding one; run it with the last reviewed commit as its base. Then the Hermes Agent / hermes-minefield integration lines added this week were reviewed line by line and waived with the standard reason.
 - `minefield.menu` field `hermes` renamed `slash` (the matching chat command, any harness); schema `minefield.menu.v1` is days old and has no consumer of that field yet.
-- Remaining scanner hits are pre-existing and listed in the PR: the public `dspark-vllm-gx10` image name in generated mirrors, and style-only dash characters.
+- Remaining scanner hits are pre-existing and listed in the PR: a public vendor image name in generated mirrors, and style-only dash characters.
 
 ## 2026-10-15 - trap 164: a thinking-token budget that cuts the reasoning hides the answer
 
