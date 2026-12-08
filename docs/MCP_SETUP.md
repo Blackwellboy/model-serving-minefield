@@ -1,6 +1,30 @@
 # MCP setup
 
-Install the Python package first:
+## Any MCP client, nothing to install
+
+If the client can run `uvx` (from [uv](https://docs.astral.sh/uv/)), point it at
+the published package and skip the install step:
+
+```json
+{
+  "mcpServers": {
+    "minefield": {
+      "command": "uvx",
+      "args": ["--from", "model-serving-minefield", "minefield-mcp"]
+    }
+  }
+}
+```
+
+That JSON shape works in Claude Desktop, Cursor, Windsurf, Cline and most other
+clients. One-liners: `claude mcp add minefield -- uvx --from model-serving-minefield minefield-mcp`,
+`codex mcp add minefield -- uvx --from model-serving-minefield minefield-mcp`,
+`hermes mcp add minefield --command uvx --args --from model-serving-minefield minefield-mcp`
+(check `hermes mcp add --help` on your version for the argument syntax).
+
+## Installed package
+
+Or install the Python package first:
 
 ```bash
 python -m pip install .
@@ -60,7 +84,20 @@ Place this in `.cursor/mcp.json` for project scope:
 
 ## Claude Code and Claude Desktop
 
-Claude Code:
+Claude Code, as a plugin (the skill and the MCP server together; the server runs
+through `uvx`):
+
+```bash
+claude plugin marketplace add Blackwellboy/model-serving-minefield
+claude plugin install minefield@model-serving-minefield
+```
+
+The plugin is this repository itself (`.claude-plugin/`), so an install copies
+the whole tree, about 36 MB, and the agent can read every trap file offline.
+Bump `version` in `.claude-plugin/plugin.json` with each release so installed
+copies update.
+
+Claude Code, MCP server only:
 
 ```bash
 claude mcp add minefield -- minefield-mcp

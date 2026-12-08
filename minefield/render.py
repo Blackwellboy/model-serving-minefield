@@ -113,7 +113,7 @@ def render_diagnosis(result: dict[str, Any], *, limit: int = 5, stream: TextIO |
             "Try:",
             "  - describe what you observe, e.g. \"empty content when streaming\" or \"decode slows at long context\"",
             "  - add the stack:  --stack vllm  (or llama.cpp, ollama, sglang, mlx)",
-            "  - check a live endpoint:  minefield quick --base-url http://HOST:PORT/v1",
+            "  - check a live endpoint:  minefield http://HOST:PORT/v1   (at most 5 requests)",
         ]
     else:
         out.append(style.dim("Ranked by how closely your description matches. A match is a lead to check, not a diagnosis."))
@@ -245,6 +245,11 @@ def render_unified_diagnosis(
         if target.get("build"):
             details.append(str(target["build"]))
         out.append("Target: " + " · ".join(details) + f" · {status}")
+        if not target.get("reachable"):
+            out.append(style.bold(
+                f"Could not reach {target.get('base_url') or 'the endpoint'}: nothing was tested live."))
+            out.append("  Is the server running? Check the host and port, that the URL ends in /v1, and")
+            out.append("  that /v1/models answers (curl it). An API key goes in MINEFIELD_API_KEY.")
 
     scan_report = report.get("file_scan")
     if scan_report is not None:

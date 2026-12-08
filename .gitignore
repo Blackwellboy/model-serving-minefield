@@ -31,3 +31,4 @@ hosts.yml
 *credentials*.json
 *cookies*.txt
 *cookies*.json
+*.egg-info/

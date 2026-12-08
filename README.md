@@ -43,6 +43,12 @@ minefield streaming shows blank replies --stack vllm
 
 (From a clone instead: `python -m pip install .`)
 
+**One command for anything.** Give it a URL, files, a symptom, or all three:
+`minefield http://HOST:PORT/v1` runs a live check of at most 5 requests,
+`minefield ./start.sh ./logs/` scans files, and words are a symptom lookup. With
+nothing installed: `uvx msmf http://HOST:PORT/v1`. See the
+[CLI reference](docs/CLI_REFERENCE.md#one-command).
+
 Not sure where to start? Run `minefield` on its own for a numbered menu of
 everything it can do. Each option says what it touches (nothing, files you
 name, or a set number of requests to your endpoint) before it runs.
@@ -118,6 +124,10 @@ minefield quick --base-url http://HOST:PORT/v1 --json doctor.json
 **Hermes user:** install the [`hermes-minefield`](https://github.com/Blackwellboy/hermes-minefield)
 plugin and type `/minefield` for the menu; the skill and MCP server also work.
 See [Hermes setup](docs/HERMES_SETUP.md).
+
+**Claude Code user:** `/plugin marketplace add Blackwellboy/model-serving-minefield`,
+then `/plugin install minefield@model-serving-minefield`. You get the skill and
+the MCP server (run through `uvx`, nothing else to install).
 
 **MCP user:** run `minefield-mcp` over stdio. It exposes search,
 report-interpretation, reproduction-plan, explicit-file inspection and a
@@ -424,7 +434,7 @@ against 70 of this registry's 168 entries in under a minute:
 
 ```bash
 curl -sO https://raw.githubusercontent.com/Blackwellboy/model-serving-minefield/main/doctor/minefield_doctor.py
-python3 minefield_doctor.py --base-url http://localhost:8000/v1
+python3 minefield_doctor.py --base-url http://HOST:PORT/v1
 ```
 
 Read-only and bounded: GET probes plus at most 12 small temperature-0

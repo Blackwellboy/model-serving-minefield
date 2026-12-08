@@ -1,7 +1,39 @@
 # CLI reference
 
+## One command
+
+Give `minefield` whatever you have. It works out what each argument is:
+
+```bash
+minefield http://HOST:PORT/v1                     # live check, at most 5 requests
+minefield HOST:PORT                                # same; http:// is added
+minefield ./start.sh docker-compose.yml           # offline scan of those files
+minefield streaming replies are blank             # symptom lookup
+minefield HOST:PORT ./start.sh tool calls come back as text   # all three at once
+uvx msmf http://HOST:PORT/v1                      # the same, with nothing installed
+```
+
+A URL (`http://`, `https://`, or `host:port`) becomes `--base-url`. An argument
+that exists on disk **and** looks like a path (contains `/` or `.`) is scanned:
+write `./logs`, not `logs`, so `minefield logs are empty` stays a symptom. Any
+URL or path routes to `minefield diagnose` in lite mode (the full command is
+printed to stderr in a terminal); plain words go to `minefield guide`.
+
+Exit codes for `diagnose` (and so for the one-command form): `0` it ran, read
+the result; `3` an endpoint was given but could not be reached, so nothing was
+tested live; `2` bad input or no named file could be read; `1` a live probe
+reported a PROBLEM, **only** with `--fail-on-problem` (for CI). File and symptom
+matches are leads and never change the exit code. The API key is read from
+`MINEFIELD_API_KEY` when `--api-key` is not given, so it stays out of shell
+history and the process list. `minefield --version` prints the package version
+and the number of traps it ships.
+
+## Every command
+
 ```text
-minefield quick --base-url URL [doctor options]
+minefield [URL] [PATH...] [SYMPTOM...]   (one command; see above)
+minefield --version
+minefield quick --base-url URL [doctor options]   (full Doctor, dozens of requests)
 minefield inspect-config FILE... --allowed-root ROOT [--allowed-root ROOT...]
 minefield inspect-logs FILE... --allowed-root ROOT [--allowed-root ROOT...]
 minefield SYMPTOM...                      (shorthand for `minefield guide`)
@@ -10,7 +42,8 @@ minefield guide SYMPTOM... [--stack STACK] [--model MODEL] [--version VERSION]
                            [--log EXCERPT] [--limit N] [--text | --json]
 minefield diagnose [SYMPTOM...] [--files PATH...] [--base-url URL]
                    [--stack STACK] [--model MODEL] [--version VERSION]
-                   [--mode lite|doctor] [--max-requests N] [--probe ID] [--text | --json]
+                   [--mode lite|doctor] [--max-requests N] [--probe ID]
+                   [--api-key KEY | env MINEFIELD_API_KEY] [--fail-on-problem] [--text | --json]
 minefield bundle [--config FILE] [--log FILE] [--doctor-report FILE]
                  [--output ZIP] [--no-write]
 minefield coverage [--json]
