@@ -406,5 +406,48 @@ class GeneratedBundleFixes(unittest.TestCase):
             self.assertTrue((ROOT / path).is_file(), path)
 
 
+class RendererWarnings(unittest.TestCase):
+    """2.4: run-specific warnings and could-not-check traps are printed."""
+
+    def test_unified_render_prints_run_warnings(self):
+        from minefield.render import render_unified_diagnosis
+        report = {
+            "registry_traps_considered": 168,
+            "candidate_traps": [],
+            "live_could_not_check_traps": ["73"],
+            "warnings": [
+                "Every canonical trap was considered for routing, but only implemented detectors/probes can test it automatically.",
+                "Symptom and file-scan matches are leads, not confirmations.",
+                "Endpoint detection could not reach /v1/models; no live probes ran.",
+            ],
+        }
+        text = render_unified_diagnosis(report, stream=io.StringIO())
+        self.assertIn("could not reach /v1/models", text)
+        self.assertIn("could NOT check: 73", text)
+
+
+class ApiSmallFixes(unittest.TestCase):
+    """1.23: small api/unified correctness items."""
+
+    def test_string_preferred_trap_id_is_one_id(self):
+        from minefield.api import plan_checks
+        target = TargetInfo("http://example.invalid/v1", "http://example.invalid",
+                            stack="llama.cpp", model="m")
+        a = plan_checks(target=target, mode="lite", max_requests=5, preferred_trap_ids="12")
+        b = plan_checks(target=target, mode="lite", max_requests=5, preferred_trap_ids=["12"])
+        self.assertEqual(a.selected_ids, b.selected_ids)
+
+    def test_explicit_capabilities_keep_hf_repo(self):
+        from minefield.api import _capabilities_for_stack
+        caps = _capabilities_for_stack("vllm", hf_repo="org/model", explicit=["streaming"])
+        self.assertIn("hf_repo", caps)
+
+    def test_candidate_rows_carry_evidence_status(self):
+        report = diagnose_environment(REGISTRY, "empty content at max_tokens with reasoning")
+        self.assertTrue(report["candidate_traps"])
+        for item in report["candidate_traps"]:
+            self.assertTrue(item["evidence_status"])
+
+
 if __name__ == "__main__":
     unittest.main()
