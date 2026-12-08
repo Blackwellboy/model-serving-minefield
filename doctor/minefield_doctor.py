@@ -598,9 +598,26 @@ def check_reasoning_fields(doc, base, key):
                                            "absent": f_abs}, held=False)])
         return
 
+    # When an alternate off control works, the effective off state is "did not
+    # fire" (False), not the failed first spelling's result.
+    effective_off = False if working_off else f_off
     landing = ("on-like" if f_abs == f_on and f_on else
-               ("off-like" if f_abs == f_off else "distinct"))
-    if f_off and working_off:
+               ("off-like" if f_abs == effective_off else "distinct"))
+    if f_off and working_off and not f_on:
+        # An alternate off control suppressed reasoning, but the explicit-on
+        # arm never fired, so there is no positive control to read it against.
+        doc.inconclusive(["03"], "thinking-toggle map",
+                         f"{working_off} suppressed reasoning where {off_label} "
+                         f"did not, but the explicit-on arm did not fire "
+                         f"(on={f_on}, absent={f_abs}), so the map has no "
+                         f"positive control",
+                         code="TOGGLE_MAP_NO_POSITIVE_CONTROL",
+                         asserts=[A("the explicit-on arm fires (positive "
+                                    "control)", {"on": f_on, "off": f_off,
+                                                 "absent": f_abs,
+                                                 "working_off": working_off},
+                                    held=False)])
+    elif f_off and working_off:
         # The spelling we tried first is not the one this lane reads, but a
         # control that does exist was found. This is NOT trap 03's defect: the
         # lane has a working off switch, under a different name.
@@ -915,18 +932,39 @@ def render_paths(doc, root, key, messages, kwargs, tools=None):
         if prompt is not None:
             return prompt, how
     tpl = (doc.evidence.get("props") or {}).get("chat_template")
-    if tpl:
+    if isinstance(tpl, str) and tpl:
         try:
-            from jinja2 import Environment, BaseLoader
-            env = Environment(loader=BaseLoader())
-            env.globals["raise_exception"] = lambda m: ""
-            env.globals["strftime_now"] = lambda fmt: ""
-            return env.from_string(tpl).render(
-                messages=messages, tools=tools or [], add_generation_prompt=True,
-                bos_token="", eos_token="", **(kwargs or {})), "local jinja2"
+            return _local_jinja_render(tpl, messages, kwargs, tools), "local jinja2"
         except Exception:
             pass
     return None, None
+
+
+# The chat template rendered locally comes from the endpoint's GET /props, so it
+# is untrusted input. It is rendered only in jinja2's immutable sandbox (no
+# attribute walks to __globals__, no mutation of passed-in objects) and only up
+# to a size bound; raise_exception() in the template is a render failure, not
+# an empty string, so a template that refuses a message shape is not mistaken
+# for one that rendered it.
+MAX_LOCAL_TEMPLATE_BYTES = 512 * 1024
+
+
+def _local_jinja_render(tpl, messages, kwargs, tools=None):
+    if len(tpl.encode("utf-8", "replace")) > MAX_LOCAL_TEMPLATE_BYTES:
+        raise ValueError("chat_template larger than %d bytes" % MAX_LOCAL_TEMPLATE_BYTES)
+    from jinja2 import BaseLoader, TemplateError
+    from jinja2.ext import loopcontrols
+    from jinja2.sandbox import ImmutableSandboxedEnvironment
+
+    def raise_exception(message):
+        raise TemplateError(str(message))
+
+    env = ImmutableSandboxedEnvironment(loader=BaseLoader(), extensions=[loopcontrols])
+    env.globals["raise_exception"] = raise_exception
+    env.globals["strftime_now"] = lambda fmt: ""
+    return env.from_string(tpl).render(
+        messages=messages, tools=tools or [], add_generation_prompt=True,
+        bos_token="", eos_token="", **(kwargs or {}))
 
 
 def check_thinking_string_false(doc, root, key):
@@ -3299,6 +3337,7 @@ def check_multimodal(doc, base, root, key):
                             {"type": "text", "text": "ALPHAMARKERZQX"},
                             {"type": "text", "text": "OMEGAMARKERZQX"}]}],
                         {"enable_thinking": True})
+    ma, mo = "ALPHAMARKERZQX", "OMEGAMARKERZQX"
     if a is None or b is None:
         doc.skip(["68"], "multimodal content-part ordering",
                  "no render path available for the ordering comparison",
@@ -3306,31 +3345,53 @@ def check_multimodal(doc, base, root, key):
                  asserts=[A("both orderings render", {"a": a is not None,
                                                       "b": b is not None},
                             held=False)])
-    elif a == b:
-        doc.problem(["68"], "the assembled prompt is byte-identical whether "
-                    "the image is sent before or after the text: content-part "
-                    "ORDER IS DISCARDED, so prompts that place instructions "
-                    "around an image do not reach the model that way",
-                    "do not rely on part order; put positional instructions in "
-                    "the text itself, and re-check any result that assumed the "
-                    "model saw your arrangement",
-                    code="MM_ORDER_DISCARDED",
-                    asserts=[A("the two part orderings render differently",
-                               "byte-identical", held=False)])
+    elif not all(t.count(m) == 1 for t in (a, b) for m in (ma, mo)):
+        # Two empty or marker-less renders are equal without saying anything
+        # about part order, so neither half of the trap can be judged.
+        doc.skip(["68"], "multimodal content-part ordering",
+                 "the renders did not carry each text marker exactly once, so "
+                 "part order and text-part separation could not be compared",
+                 code="MM_ORDER_MARKERS_MISSING",
+                 asserts=[A("each render carries both text markers once",
+                            {"a": [a.count(ma), a.count(mo)],
+                             "b": [b.count(ma), b.count(mo)]}, held=False)])
     else:
-        doc.ok(["68"], "content-part order is preserved in the assembled "
-               f"prompt (the two orderings render differently, via {how_a})",
-               code="MM_ORDER_PRESERVED",
-               asserts=[A("the two part orderings render differently",
-                          {"a_chars": len(a), "b_chars": len(b),
-                           "identical": False})])
-        if "ALPHAMARKERZQXOMEGAMARKERZQX" in a.replace(" ", ""):
+        # Arm a sends the two text parts with the image BETWEEN them. Their
+        # markers running together with no separator at all is the
+        # concatenation half of the trap (the image was moved out and the text
+        # parts were joined). A space or newline between them is a separator,
+        # so whitespace is not stripped before looking. This runs whether or
+        # not order was discarded: the Nemotron case does both.
+        glued = (ma + mo) in a
+        order_kept = a != b
+        if not order_kept:
+            doc.problem(["68"], "the assembled prompt is byte-identical whether "
+                        "the image is sent before or after the text: content-part "
+                        "ORDER IS DISCARDED, so prompts that place instructions "
+                        "around an image do not reach the model that way",
+                        "do not rely on part order; put positional instructions in "
+                        "the text itself, and re-check any result that assumed the "
+                        "model saw your arrangement",
+                        code="MM_ORDER_DISCARDED",
+                        asserts=[A("the two part orderings render differently",
+                                   "byte-identical", held=False)])
+        if glued:
             doc.problem(["68"], "adjacent text parts are concatenated with "
                         "no separator in the assembled prompt: words run together",
                         "insert your own whitespace between adjacent text parts",
                         code="MM_TEXT_PARTS_GLUED",
                         asserts=[A("adjacent text parts are separated in the "
                                    "render", "markers adjacent", held=False)])
+        if order_kept and not glued:
+            doc.ok(["68"], "content-part order is preserved in the assembled "
+                   f"prompt (the two orderings render differently, via {how_a}) "
+                   "and adjacent text parts keep a separator",
+                   code="MM_ORDER_PRESERVED",
+                   asserts=[A("the two part orderings render differently",
+                              {"a_chars": len(a), "b_chars": len(b),
+                               "identical": False}),
+                            A("adjacent text parts are separated in the render",
+                              "separated")])
 
     # ---- error classification: is a caller mistake reported as a server fault?
     st2, _, body2 = chat(doc, base, key, doc.model,
@@ -3352,6 +3413,15 @@ def check_multimodal(doc, base, root, key):
                     "client-side before retrying, and do not page on them",
                     code="MM_ERROR_MISCLASSIFIED_5XX",
                     asserts=[A("a bad media path returns 4xx", st2, held=False)])
+    elif 400 <= st2 < 500 and st2 not in (400, 404, 415, 422):
+        # 401/403/408/429 are about auth, timeouts or rate limits, not about
+        # the media path, so they do not show the path was classified.
+        doc.skip(["72"], "media error classification",
+                 f"the bad-media-path probe returned http {st2}, which is not "
+                 f"about the media path, so its classification is unknown",
+                 code="MM_ERROR_STATUS_UNATTRIBUTABLE",
+                 asserts=[A("a bad media path returns a media-shaped 4xx "
+                            "(400, 404, 415 or 422)", st2, held=False)])
     elif 400 <= st2 < 500:
         doc.ok(["72"], f"a bad media path is correctly reported as http "
                f"{st2}, a caller error",
@@ -3488,7 +3558,16 @@ def check_final_assistant_prefill(doc, root, key):
 
     final_ctx, mid_ctx = around(final), around(mid)
     doc.evidence["trap86_context"] = {"final": final_ctx, "mid": mid_ctx}
-    if final_ctx != mid_ctx:
+    # The leading delimiter must match exactly. The trailing side differs by
+    # design: after a mid-conversation turn the next user turn follows, while a
+    # final turn ends at its own close token (often shorter than the window) or
+    # at an appended generation prompt. So compare the tails only over their
+    # common length, and treat a final turn with nothing at all after the text,
+    # where the mid turn has a close, as the raw-append bypass.
+    final_tail, mid_tail = final_ctx[1], mid_ctx[1]
+    n = min(len(final_tail), len(mid_tail))
+    tails_agree = (final_tail[:n] == mid_tail[:n]) and not (final_tail == "" and mid_tail)
+    if final_ctx[0] != mid_ctx[0] or not tails_agree:
         doc.problem(
             ["86"],
             "the same assistant text is delimited differently when it is the final "
@@ -3696,7 +3775,17 @@ def check_kwarg_deadness(doc, base, root, key):
                           max_tokens=16,
                           chat_template_kwargs={"bogus_kwarg_zzq": True})
     doc.evidence["kwarg_bogus_only_status"] = bst
-    if bst != 200:
+    if bst != 200 and bst not in (400, 422):
+        # A timeout, auth failure, rate limit or 5xx is not the server
+        # rejecting the invented name.
+        doc.skip(["07"], "kwarg deadness (reasoning_effort and an invented name)",
+                 f"the invented-name-only request returned http {bst}, which is "
+                 f"not a validation rejection, so whether this lane rejects "
+                 f"unknown kwargs is unknown",
+                 code="KWARG_BOGUS_ONLY_UNATTRIBUTABLE",
+                 asserts=[A("the invented-name-only request returns 200 or a "
+                            "validation error (400/422)", bst, held=False)])
+    elif bst != 200:
         doc.ok(["07"], f"server rejects an invented chat_template_kwarg on its own "
                f"(http {bst}) while an identical request without it succeeds "
                f"(http {cst}): dead knobs are loud here, which is the safe "
@@ -3751,7 +3840,8 @@ def check_tools(doc, base, key):
                                  max_tokens=512, tools=TOOLS,
                                  chat_template_kwargs={"enable_thinking": True})
     doc.evidence["tool_natural_status"] = n_st
-    if n_st != 200 or n_choice is None:
+    natural_ok = (n_st == 200 and n_choice is not None)
+    if not natural_ok:
         if not forced_supported:
             doc.skip(["19", "26"], "tool-calling probe",
                      f"both the forced-call probe (http {f_st}) and the natural "
@@ -3812,13 +3902,26 @@ def check_tools(doc, base, key):
                         asserts=[A("no raw <tool_call> markup in content or "
                                    "reasoning", {"markup_seen": True},
                                    held=False)])
-        else:
+        elif natural_ok:
             doc.ok(["26"], "tool markup is parsed into tool_calls rather than "
                    "left as text inside the reasoning or content channel",
                    code="TOOL_MARKUP_PARSED",
                    asserts=[A("no raw <tool_call> markup in content or reasoning",
-                              {"markup_seen": False})])
-        if forced_supported and f_calls and not n_calls:
+                              {"markup_seen": False}),
+                            A("the thinking-on natural probe completed",
+                              {"natural": n_st})])
+        else:
+            # The thinking-on arm is where markup escapes into reasoning. A
+            # failed natural probe leaves that channel unobserved.
+            doc.inconclusive(["26"], "tool markup parsing",
+                             f"the forced probe returned structured tool_calls, "
+                             f"but the thinking-on natural probe failed (http "
+                             f"{n_st}), so markup escaping into the reasoning "
+                             f"channel was not observed",
+                             code="TOOL_MARKUP_NATURAL_PROBE_FAILED",
+                             asserts=[A("the thinking-on natural probe completed",
+                                        {"natural": n_st}, held=False)])
+        if forced_supported and f_calls and not n_calls and natural_ok:
             doc.ok(["19"], "the model returns no call when merely asked, but "
                    "calls correctly when forced with tool_choice: this lane's "
                    "tool plumbing works and the empty natural response is a "
@@ -4336,6 +4439,21 @@ def check_reasoning_effort_switch(doc, base, key, root=None):
                  "baseline completion failed, so effort-arm behavior is not attributable",
                  code="EFFORT_NO_BASELINE",
                  asserts=[A("baseline completion succeeds", base_arm, held=False)])
+        return
+    if (low_arm.get("status") != 200 and max_arm.get("status") != 200
+            and not (low_arm.get("status") in (400, 422)
+                     and max_arm.get("status") in (400, 422))):
+        # Timeouts, auth failures, rate limits and 5xx are not rejections of
+        # the parameter.
+        doc.skip(["58"], "reasoning_effort switch",
+                 "both reasoning_effort arms failed, but not with a validation "
+                 "error (400/422), so the failure is not attributable to the "
+                 "parameter",
+                 code="EFFORT_ARMS_FAILED",
+                 asserts=[A("both reasoning_effort arms return 200 or a "
+                            "validation error (400/422)",
+                            {"low": low_arm.get("status"),
+                             "max": max_arm.get("status")}, held=False)])
         return
     if low_arm.get("status") != 200 and max_arm.get("status") != 200:
         doc.ok(["58"], "top-level reasoning_effort is rejected on this lane; it "
