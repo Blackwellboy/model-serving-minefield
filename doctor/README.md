@@ -50,6 +50,12 @@ curl -sO https://raw.githubusercontent.com/Blackwellboy/model-serving-minefield/
 python3 minefield_doctor.py --base-url http://localhost:8000/v1
 ```
 
+The same doctor ships in the package (`model-serving-minefield` on PyPI, also
+installed by the `msmf` alias and by the Hermes plugin):
+`pipx install model-serving-minefield`, then
+`minefield quick --base-url http://localhost:8000/v1`. In Hermes, `/minefield doctor`
+(or `hermes minefield doctor`) runs it against the endpoint Hermes is configured for.
+
 | Flag | What it does |
 |---|---|
 | `--hf-repo org/name` | enables the checkpoint-config checks (traps 10, 17, 21) |

@@ -6,6 +6,13 @@ CLI/MCP surface or the docs adds an entry at the top of this file, under a
 pull request that changes those paths without touching this file; label it
 `no-changelog` for a change nobody would look for here (typo, CI-only).
 
+## 2026-12-08 - docs: one Hermes install path; every network call listed
+
+Docs only, for the `hermes-minefield` Hermes plugin catalog submission. No code, check or registry change.
+
+- **Install path.** `README.md`, `docs/HERMES_SETUP.md` and `doctor/README.md` now give the same Hermes install as the plugin's README: `hermes plugins install Blackwellboy/hermes-minefield --ref <release-sha> --enable`, with Hermes installing `model-serving-minefield>=0.2.1,<0.3` as its dependency (the old page said `>=0.2,<0.3` plus a manual symlink). They say the modern TUI and desktop app refuse plugin slash commands (use the terminal or MCP), that updates go through `hermes plugins update hermes-minefield`, and that `msmf` is an alias for this package.
+- **Network disclosure.** `docs/MCP_SETUP.md` documents `diagnose_environment(base_url=..., hf_repo=...)`, the only MCP tool that touches the network: which endpoint paths it calls, its request budget, that the calling agent chooses the host, and that `hf_repo` reaches huggingface.co. `docs/PRIVACY_AND_SAFETY.md` lists every outbound host (your endpoint; huggingface.co only with a repo), which commands reach them, and that `urllib` follows redirects. The README's doctor paragraph no longer says nothing goes anywhere but your endpoint when `--hf-repo` is given.
+
 ## 2026-12-08 - review fixes: sandboxed template renders, no unearned CLEAN, registry compiler
 
 Fixes from a read-only code review, each checked against the code first and each with a regression test (`tests/test_neon_review_2026_12_08.py`, `doctor/tests/test_neon_review_regressions.py`).

@@ -18,26 +18,39 @@ slash command. Type `/minefield` on its own for a numbered menu, then
 /minefield doctor     full Doctor: shows the plan first, runs only with --yes
 ```
 
-Install (opt-in; validated on Hermes Agent 0.21.x):
+Install (opt-in; the plugin declares Hermes `>=0.21,<0.24`):
 
 ```bash
-# 1) make Minefield 0.2.x importable from the Python that runs Hermes
-pip install "model-serving-minefield>=0.2,<0.3"      # or: pip install -e /path/to/clone
+# The plugin, pinned to a release commit. Hermes asks before installing its
+# declared dependency, model-serving-minefield>=0.2.1,<0.3, from PyPI.
+hermes plugins install Blackwellboy/hermes-minefield --ref <release-sha> --enable
 
-# 2) link the plugin into Hermes
-git clone https://github.com/Blackwellboy/hermes-minefield
-ln -sfn "$PWD/hermes-minefield" ~/.hermes/plugins/hermes-minefield
-
-# 3) enable it in ~/.hermes/config.yaml
-#   plugins:
-#     enabled:
-#       - hermes-minefield
+# Once it is listed in the Hermes plugin catalog:
+#   hermes plugins install hermes-minefield
 ```
+
+`<release-sha>` is the full 40-character commit of a tagged `hermes-minefield`
+release. These are the same steps as the plugin's
+[README](https://github.com/Blackwellboy/hermes-minefield#install), which also
+covers a development install (a symlinked checkout).
 
 Then `hermes minefield status` from a shell, or `/minefield status` in a chat,
 should name the endpoint your Hermes config points at. If it says
 `target unresolved`, the message after it says why (no model base URL, or the
-config could not be read).
+config could not be read). If it says the core is not importable, install it
+into the Python that runs Hermes, then run `hermes pm repair` where Hermes has it:
+
+```bash
+pip install "model-serving-minefield>=0.2.1,<0.3"
+```
+
+Update with `hermes plugins update hermes-minefield`; the plugin never updates
+itself.
+
+**Modern TUI and desktop app:** on Hermes 0.22 and later these chats run on
+Hermes's shared gateway, which refuses plugin slash commands, so `/minefield`
+is unavailable there. Use `hermes minefield <command>` in a terminal, or the MCP
+server below.
 
 ## 2. MCP: the same catalogue for any MCP-capable harness
 
