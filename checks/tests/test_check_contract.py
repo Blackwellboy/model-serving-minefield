@@ -149,6 +149,14 @@ def _run_controls(name, mod, fails, verbose=False):
                     print(f"   FAIL negative control {label!r}: returned 3 "
                           f"(inspected nothing). A negative control has to "
                           f"FAIL, not decline to look.")
+            elif code != BLOCKING:
+                # 1 is UNREACHABLE: a negative control that cannot reach its
+                # target has not shown the check fires on the defect.
+                fails.append(f"{name}: negative control {label!r} returned "
+                             f"{code!r}, not {BLOCKING} (BLOCKING)")
+                if verbose:
+                    print(f"   FAIL negative control {label!r}: returned "
+                          f"{code!r}; a negative control must return 2.")
             elif verbose:
                 print(f"   ok  negative control {label!r} -> {code}")
 
@@ -173,6 +181,13 @@ def _run_controls(name, mod, fails, verbose=False):
                     print(f"   FAIL empty-set control {label!r}: returned 0. "
                           f"The check reported success having compared "
                           f"nothing.")
+            elif code == BLOCKING:
+                # An empty comparison set is not evidence of a defect either.
+                fails.append(f"{name}: empty-set control {label!r} returned "
+                             f"{BLOCKING} (BLOCKING) over nothing")
+                if verbose:
+                    print(f"   FAIL empty-set control {label!r}: returned 2 "
+                          f"having compared nothing.")
             elif verbose:
                 print(f"   ok  empty-set control {label!r} -> {code}")
 

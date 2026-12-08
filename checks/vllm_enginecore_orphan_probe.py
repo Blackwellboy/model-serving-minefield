@@ -9,7 +9,9 @@ to diagnose trap 123.
 import json
 import sys
 
-OK, PROBLEM, NOTHING = 0, 1, 2
+# Repo check contract: 0 OK, 1 UNREACHABLE, 2 BLOCKING, 3 NOTHING_INSPECTED.
+OK, UNREACHABLE, BLOCKING, NOTHING = 0, 1, 2, 3
+PROBLEM = BLOCKING
 
 
 def classify(obs):
@@ -24,7 +26,9 @@ def classify(obs):
         return "INCONCLUSIVE", NOTHING
     if not isinstance(engine_core_alive, bool):
         return "INCONCLUSIVE", NOTHING
-    if not isinstance(engine_core_gpu_mem_mb, (int, float)):
+    if (isinstance(engine_core_gpu_mem_mb, bool)
+            or not isinstance(engine_core_gpu_mem_mb, (int, float))
+            or engine_core_gpu_mem_mb != engine_core_gpu_mem_mb):  # NaN
         return "INCONCLUSIVE", NOTHING
     if engine_core_gpu_mem_mb < 0:
         return "INCONCLUSIVE", NOTHING

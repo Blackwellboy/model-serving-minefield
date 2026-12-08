@@ -15,6 +15,9 @@ def evaluate(doc):
     return NOTHING, {"status": "INCONCLUSIVE", "detail": "empty"}
   if not registered:
     return UNREACHABLE, {"status": "UNKNOWN", "detail": "no registered table"}
+  if not configured:
+    # Nothing configured was compared, so there is nothing to call clean.
+    return NOTHING, {"status": "INCONCLUSIVE", "detail": "no configured VLLM_* names"}
   unknown = [c for c in configured if c not in registered]
   if unknown:
     return BLOCKING, {
@@ -32,7 +35,9 @@ def _empty():
   return evaluate({})[0]
 NEGATIVE_CONTROLS = [("unknown env", _neg)]
 EMPTY_SET_CONTROL = ("empty", _empty)
-REGRESSION_ASSERTS = [("flashinfer moe unknown", lambda: _neg()==BLOCKING)]
+REGRESSION_ASSERTS = [("flashinfer moe unknown", lambda: _neg()==BLOCKING),
+  ("empty configured list is not CLEAN",
+   lambda: evaluate({"configured_vllm_env": [], "registered_vllm_env": ["VLLM_USE_V1"]})[0]==NOTHING)]
 
 if __name__ == "__main__":
   raw = sys.stdin.read().strip()
