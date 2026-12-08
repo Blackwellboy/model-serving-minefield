@@ -41,7 +41,10 @@ def build_coverage(registry: dict[str, Any]) -> dict[str, Any]:
                 "required_inputs": ["OpenAI-compatible base URL"] if endpoint else [],
                 "safety_level": "bounded read-only requests",
                 "expected_duration": "under one minute",
-                "can_prove_clean": bool(endpoint),
+                # Implemented is not the same as able to clear: some Doctor
+                # checks can only ever reach PROBLEM, INCONCLUSIVE or UNKNOWN.
+                "can_prove_clean": bool(endpoint) and bool(
+                    entry["doctor_coverage"].get("can_reach_clean", True)),
                 "possible_match_only": not endpoint,
                 "confirm_criterion": entry["check"],
                 "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",

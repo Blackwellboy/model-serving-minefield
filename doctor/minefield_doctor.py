@@ -158,7 +158,7 @@ TRAPS_SHARED_HEURISTIC = {
           "given a verdict by it; see the label-only note below",
 }
 TRAPS_NEED_HF_REPO = {"10", "17", "21", "163"}
-TRAPS_NEED_RENDER_PATH = {"04", "20", "24", "25", "30", "38", "43", "56", "57", "59", "63", "66", "67", "69", "82", "83", "85", "86", "93", "113", "148", "68"}
+TRAPS_NEED_RENDER_PATH = {"04", "20", "24", "25", "30", "38", "43", "56", "57", "59", "63", "66", "67", "69", "82", "83", "85", "86", "93", "113", "148", "68", "84"}
 
 # Ids this tool reports on that are NOT numbered registry entries. They are
 # advisory: real observations with real fixes, but no trap file, no README row
