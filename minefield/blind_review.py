@@ -28,6 +28,43 @@ STRIP_TOP_LEVEL = (
     "persuasive_summary",
     "final_disposition",
 )
+# Anchoring keys removed wherever they occur, at any depth, and checked again
+# by assert_no_leak().
+FORBIDDEN_ANYWHERE = (
+    "proposer_confidence",
+    "proposer_verdict",
+    "proposer_narrative",
+    "recommended_trap_number",
+    "adjudicator_conclusion",
+    "persuasive_summary",
+    "final_disposition",
+    "final_verdict",
+)
+
+
+def _strip_recursive(obj: Any) -> None:
+    if isinstance(obj, dict):
+        for key in FORBIDDEN_ANYWHERE:
+            obj.pop(key, None)
+        for value in obj.values():
+            _strip_recursive(value)
+    elif isinstance(obj, list):
+        for value in obj:
+            _strip_recursive(value)
+
+
+def _find_forbidden(obj: Any, path: str = "packet") -> list[str]:
+    hits: list[str] = []
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            here = f"{path}.{key}"
+            if key in FORBIDDEN_ANYWHERE:
+                hits.append(f"{here} leaked")
+            hits.extend(_find_forbidden(value, here))
+    elif isinstance(obj, list):
+        for i, value in enumerate(obj):
+            hits.extend(_find_forbidden(value, f"{path}[{i}]"))
+    return hits
 
 
 def _canonical_json(obj: Any) -> bytes:
@@ -75,6 +112,7 @@ def derive_blind_packet(full: dict[str, Any]) -> dict[str, Any]:
     # Quarantine any nested narrative fields
     for path_key in ("notes", "narrative", "summary"):
         blind.pop(path_key, None)
+    _strip_recursive(blind)
 
     blind_hash = sha256_obj(blind)
     return {
@@ -92,38 +130,20 @@ def derive_blind_packet(full: dict[str, Any]) -> dict[str, Any]:
 
 
 def assert_no_leak(blind_wrapper: dict[str, Any]) -> list[str]:
-    """Return list of leak descriptions (empty if clean)."""
+    """Return list of leak descriptions (empty if clean).
+
+    Checks claim.disposition and every forbidden anchoring key at any depth of
+    the packet body, and the raw wrapper text for the most direct of them.
+    """
     leaks: list[str] = []
-    raw = json.dumps(blind_wrapper, sort_keys=True)
-    forbidden_substrings = (
-        '"proposer_confidence"',
-        '"proposer_verdict"',
-        '"recommended_trap_number"',
-        '"adjudicator_conclusion"',
-        '"persuasive_summary"',
-        '"final_disposition"',
-    )
-    # disposition may still appear in independence_note text? We strip claim.disposition
-    # Check structural keys in packet body
     packet = blind_wrapper.get("packet") or {}
-    review = packet.get("review") or {}
-    claim = packet.get("claim") or {}
-    for key in STRIP_REVIEW_KEYS:
-        if key in review:
-            leaks.append(f"review.{key} leaked")
-    if "disposition" in claim:
+    claim = packet.get("claim") if isinstance(packet, dict) else None
+    if isinstance(claim, dict) and "disposition" in claim:
         leaks.append("claim.disposition leaked")
-    for key in STRIP_TOP_LEVEL:
-        if key in packet:
-            leaks.append(f"top-level {key} leaked")
-    for s in forbidden_substrings:
-        if s in raw and s.strip('"') in (review.keys() if False else []):
-            pass
-    # Direct JSON key scan
-    if '"proposer_confidence"' in raw:
-        leaks.append("proposer_confidence string present in blind wrapper")
-    if '"proposer_verdict"' in raw:
-        leaks.append("proposer_verdict string present in blind wrapper")
-    if '"recommended_trap_number"' in raw:
-        leaks.append("recommended_trap_number present in blind wrapper")
+    leaks.extend(_find_forbidden(packet))
+    raw = json.dumps(blind_wrapper, sort_keys=True)
+    if not leaks:
+        for key in ("proposer_confidence", "proposer_verdict", "recommended_trap_number"):
+            if f'"{key}"' in raw:
+                leaks.append(f"{key} string present in blind wrapper")
     return leaks
