@@ -266,17 +266,28 @@ def call_tool(
         return as_dict()
     if name == "interpret_doctor_report":
         report = args.get("report", {})
-        findings = report.get("findings", [])
+        if not isinstance(report, dict):
+            raise ValueError("report must be a Doctor JSON object")
+        raw_findings = report.get("findings")
+        findings = [item for item in raw_findings if isinstance(item, dict)] \
+            if isinstance(raw_findings, list) else []
+        executed: set[str] = set()
+        for item in findings:
+            ids = item.get("traps")
+            if ids is None and item.get("trap_id") is not None:
+                ids = [item.get("trap_id")]  # legacy single-id shape
+            if isinstance(ids, (str, int)):
+                ids = [ids]
+            for value in ids or []:
+                if value is not None and str(value).isdigit():
+                    executed.add(str(value).zfill(2))
         return {
             "problems": [item for item in findings if item.get("level") == "PROBLEM"],
             "checked_clean": [item for item in findings if item.get("level") == "OK"],
             "inconclusive": [item for item in findings if item.get("level") == "INCONCLUSIVE"],
             "could_not_check": [item for item in findings if item.get("level") == "UNKNOWN"],
             "coverage": report.get("coverage", {}),
-            "executed_trap_ids": sorted({
-                str(item.get("trap_id", "")).zfill(2) for item in findings
-                if item.get("trap_id") is not None
-            }),
+            "executed_trap_ids": sorted(executed, key=int),
             "diagnosis_level": "INCONCLUSIVE",
             "warning": (
                 "CLEAN applies only to executed checks. Unimplemented, absent, "
