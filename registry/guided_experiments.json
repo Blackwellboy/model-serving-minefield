@@ -382,7 +382,7 @@
       "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
       "service_disruption": "none by default; do not run if the published check is disruptive",
       "trap_id": "16",
-      "untrusted_published_check_text": "Bucket on extractable output first (did you get code that parses, an answer that scores), then split each bucket by finishreason to diagnose truncation versus loop versus verbosity. Never map finishreason directly to pass/fail."
+      "untrusted_published_check_text": "Bucket on extractable output first (did you get code that parses, an answer that scores), then split each bucket by finish_reason to diagnose truncation versus loop versus verbosity. Never map finish_reason directly to pass/fail."
     },
     {
       "confirm_criterion": "The failure signature described by trap 17 appears under matching conditions.",
@@ -478,7 +478,7 @@
       "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
       "service_disruption": "none by default; do not run if the published check is disruptive",
       "trap_id": "20",
-      "untrusted_published_check_text": "Probe both field names on your lane, same transcript, before trusting either. Render a conversation whose prior assistant turn carries a uniquely marked reasoning string once under reasoning and once under reasoning_content, and diff the two renders (llama.cpp's /apply-template makes this deterministic; on other runtimes compare prompttokens and grep the assembled prompt for the marker, as in checks/preflighttemplate.py). The arm whose render contains the marker is your write field. If neither does, you are in trap 04 with no preservation path and need the kwarg route."
+      "untrusted_published_check_text": "Probe both field names on your lane, same transcript, before trusting either. Render a conversation whose prior assistant turn carries a uniquely marked reasoning string once under reasoning and once under reasoning_content, and diff the two renders (llama.cpp's /apply-template makes this deterministic; on other runtimes compare prompt_tokens and grep the assembled prompt for the marker, as in checks/preflight_template.py). The arm whose render contains the marker is your write field. If neither does, you are in trap 04 with no preservation path and need the kwarg route."
     },
     {
       "confirm_criterion": "The failure signature described by trap 21 appears under matching conditions.",
@@ -574,7 +574,7 @@
       "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
       "service_disruption": "none by default; do not run if the published check is disruptive",
       "trap_id": "24",
-      "untrusted_published_check_text": "Render one tool-defined request through your actual serving path and read the assembled prompt, not the request: are the tool names and every argument key present and correctly delimited? Then diff that render against a reference Python Jinja2 render of the same template and messages (checks/preflighttemplate.py does the local reference render). Any divergence means the engine is part of your unit under test."
+      "untrusted_published_check_text": "Render one tool-defined request through your actual serving path and read the assembled prompt, not the request: are the tool names and every argument key present and correctly delimited? Then diff that render against a reference Python Jinja2 render of the same template and messages (checks/preflight_template.py does the local reference render). Any divergence means the engine is part of your unit under test."
     },
     {
       "confirm_criterion": "The failure signature described by trap 25 appears under matching conditions.",
@@ -694,7 +694,7 @@
       "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
       "service_disruption": "none by default; do not run if the published check is disruptive",
       "trap_id": "29",
-      "untrusted_published_check_text": "Send the same hard prompt twice at your production maxtokens: once bare, once with the thinking kwarg enabled. If the kwarg arm hits the ceiling with empty content while the bare arm completes, every caller's kwarg surface is part of your budget model. Grep your callers for chat_template_kwargs."
+      "untrusted_published_check_text": "Send the same hard prompt twice at your production max_tokens: once bare, once with the thinking kwarg enabled. If the kwarg arm hits the ceiling with empty content while the bare arm completes, every caller's kwarg surface is part of your budget model. Grep your callers for chat_template_kwargs."
     },
     {
       "confirm_criterion": "The failure signature described by trap 30 appears under matching conditions.",
@@ -742,7 +742,7 @@
       "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
       "service_disruption": "none by default; do not run if the published check is disruptive",
       "trap_id": "31",
-      "untrusted_published_check_text": "Run this in the same process as the eval, every run, and fail the run if it fails: 1. Take one gold item. Retrieve with the engine as-is; record the top ids. 2. Make a copy of the item with the expected-answer fields injected under obvious names (for example \"expecteddocumentid\", and \"expectedpath\" set to a sentinel like \"SHOULDNOTHELP\"). Retrieve again. The top ids must be identical. If injected answer metadata changes the ranking, the engine reads answer fields. 3. Grep the ranking source (everything above the test itself) for boost patterns keyed on expected ids or answer paths, for example: \"if docid in expectedids\", \"score -= 1000\", or candidate lookup by the expected file name stem. Any match fails. 4. Record the pass/fail and the engine source hash next to the metric. A number without an attached engine hash and a passing control is a claim, not a measurement. Also report, per run: candidate-pool hit rate for expected documents (the expected-id boost ceiling), and whether any ranking feature is derived from the answer key rather than the query."
+      "untrusted_published_check_text": "Run this in the same process as the eval, every run, and fail the run if it fails: 1. Take one gold item. Retrieve with the engine as-is; record the top ids. 2. Make a copy of the item with the expected-answer fields injected under obvious names (for example \"expected_document_id\", and \"expected_path\" set to a sentinel like \"SHOULD_NOT_HELP\"). Retrieve again. The top ids must be identical. If injected answer metadata changes the ranking, the engine reads answer fields. 3. Grep the ranking source (everything above the test itself) for boost patterns keyed on expected ids or answer paths, for example: \"if doc_id in expected_ids\", \"score -= 1000\", or candidate lookup by the expected file name stem. Any match fails. 4. Record the pass/fail and the engine source hash next to the metric. A number without an attached engine hash and a passing control is a claim, not a measurement. Also report, per run: candidate-pool hit rate for expected documents (the expected-id boost ceiling), and whether any ranking feature is derived from the answer key rather than the query."
     },
     {
       "confirm_criterion": "The failure signature described by trap 32 appears under matching conditions.",
@@ -934,7 +934,7 @@
       "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
       "service_disruption": "none by default; do not run if the published check is disruptive",
       "trap_id": "39",
-      "untrusted_published_check_text": "Two lines, before any generation: ```python import os os.environ[\"CUDAVISIBLEDEVICES\"] = \"0,1\" set BEFORE importing torch"
+      "untrusted_published_check_text": "Two lines, before any generation: ```python import os os.environ[\"CUDA_VISIBLE_DEVICES\"] = \"0,1\" set BEFORE importing torch"
     },
     {
       "confirm_criterion": "The failure signature described by trap 40 appears under matching conditions.",
@@ -1534,7 +1534,7 @@
       "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
       "service_disruption": "none by default; do not run if the published check is disruptive",
       "trap_id": "64",
-      "untrusted_published_check_text": "Two requests. Send your normal prompt, then send it again with /no_think appended somewhere harmless, both with your usual enable_thinking setting. Assert content is a non-empty string on both. More generally: assert non-empty content on every response, and treat a null with `finishreason: \"stop\"` as a hard failure rather than an empty answer, because those are two different things and only one of them is the model's opinion."
+      "untrusted_published_check_text": "Two requests. Send your normal prompt, then send it again with /no_think appended somewhere harmless, both with your usual enable_thinking setting. Assert content is a non-empty string on both. More generally: assert non-empty content on every response, and treat a null with `finish_reason: \"stop\"` as a hard failure rather than an empty answer, because those are two different things and only one of them is the model's opinion."
     },
     {
       "confirm_criterion": "The failure signature described by trap 65 appears under matching conditions.",
@@ -1949,7 +1949,7 @@
       "control": "Repeat with the suspected variable removed or with the known-good condition.",
       "expected_duration": "5-30 minutes unless the entry names a soak",
       "human_review_still_required": true,
-      "limitations": "Measured on one Mistral-family Q80 GGUF of unstated provenance, served on llama.cpp. The behaviour is a property of the embedded template, so expect it wherever this template shape travels, and expect it NOT to hold for templates that emit the system block once at the head. We make no claim about Mistral checkpoints generally, about any named model, or about any product.",
+      "limitations": "Measured on one Mistral-family Q8_0 GGUF of unstated provenance, served on llama.cpp. The behaviour is a property of the embedded template, so expect it wherever this template shape travels, and expect it NOT to hold for templates that emit the system block once at the head. We make no claim about Mistral checkpoints generally, about any named model, or about any product.",
       "prerequisites": [
         "A disposable or explicitly authorised test surface",
         "Raw output capture"
@@ -1973,7 +1973,7 @@
       "control": "Repeat with the suspected variable removed or with the known-good condition.",
       "expected_duration": "5-30 minutes unless the entry names a soak",
       "human_review_still_required": true,
-      "limitations": "One Mistral-family Q80 GGUF of unstated provenance. A template is free to do this and some do; the class is \"read the template's else branch before calling any arm a control\".",
+      "limitations": "One Mistral-family Q8_0 GGUF of unstated provenance. A template is free to do this and some do; the class is \"read the template's else branch before calling any arm a control\".",
       "prerequisites": [
         "A disposable or explicitly authorised test surface",
         "Raw output capture"
@@ -1997,7 +1997,7 @@
       "control": "Repeat with the suspected variable removed or with the known-good condition.",
       "expected_duration": "5-30 minutes unless the entry names a soak",
       "human_review_still_required": true,
-      "limitations": "One Mistral-family Q80 GGUF of unstated provenance on llama.cpp. The alternation-plus-exemption shape is the portable part; check your own template for it.",
+      "limitations": "One Mistral-family Q8_0 GGUF of unstated provenance on llama.cpp. The alternation-plus-exemption shape is the portable part; check your own template for it.",
       "prerequisites": [
         "A disposable or explicitly authorised test surface",
         "Raw output capture"
@@ -2021,7 +2021,7 @@
       "control": "Repeat with the suspected variable removed or with the known-good condition.",
       "expected_duration": "5-30 minutes unless the entry names a soak",
       "human_review_still_required": true,
-      "limitations": "llama.cpp b9878-2da668617 serving one Mistral-family Q80 GGUF of unstated provenance. The typed-by-name behaviour is a server property, so it should travel across models on this build; the \"no effect\" half is a property of this template.",
+      "limitations": "llama.cpp b9878-2da668617 serving one Mistral-family Q8_0 GGUF of unstated provenance. The typed-by-name behaviour is a server property, so it should travel across models on this build; the \"no effect\" half is a property of this template.",
       "prerequisites": [
         "A disposable or explicitly authorised test surface",
         "Raw output capture"
@@ -2045,7 +2045,7 @@
       "control": "Repeat with the suspected variable removed or with the known-good condition.",
       "expected_duration": "5-30 minutes unless the entry names a soak",
       "human_review_still_required": true,
-      "limitations": "One Mistral-family Q80 GGUF of unstated provenance on llama.cpp b9878. The mechanism is a server-side prefill path, so it should travel across templates on this build; the exact delimiters are a property of this template.",
+      "limitations": "One Mistral-family Q8_0 GGUF of unstated provenance on llama.cpp b9878. The mechanism is a server-side prefill path, so it should travel across templates on this build; the exact delimiters are a property of this template.",
       "prerequisites": [
         "A disposable or explicitly authorised test surface",
         "Raw output capture"
@@ -2093,7 +2093,7 @@
       "control": "Repeat with the suspected variable removed or with the known-good condition.",
       "expected_duration": "5-30 minutes unless the entry names a soak",
       "human_review_still_required": true,
-      "limitations": "It says the flag is honoured on this build. It does not refute the prior findings on their stacks; isolation is a per-implementation property and the sensible reading is that the claim needs a build qualifier rather than being true or false in general. Anyone carrying the \"cacheprompt does not isolate\" warning forward should name the stack it was measured on.",
+      "limitations": "It says the flag is honoured on this build. It does not refute the prior findings on their stacks; isolation is a per-implementation property and the sensible reading is that the claim needs a build qualifier rather than being true or false in general. Anyone carrying the \"cache_prompt does not isolate\" warning forward should name the stack it was measured on.",
       "prerequisites": [
         "A disposable or explicitly authorised test surface",
         "Raw output capture"
@@ -2110,7 +2110,7 @@
       "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
       "service_disruption": "none by default; do not run if the published check is disruptive",
       "trap_id": "88",
-      "untrusted_published_check_text": "Warm a long prefix, send the same prefix with `cacheprompt: false`, and read the cached-token count in the usage block. Then send it once more with the default and confirm the cache survived."
+      "untrusted_published_check_text": "Warm a long prefix, send the same prefix with `cache_prompt: false`, and read the cached-token count in the usage block. Then send it once more with the default and confirm the cache survived."
     },
     {
       "confirm_criterion": "The failure signature described by trap 89 appears under matching conditions.",
@@ -2165,7 +2165,7 @@
       "control": "Repeat with the suspected variable removed or with the known-good condition.",
       "expected_duration": "5-30 minutes unless the entry names a soak",
       "human_review_still_required": true,
-      "limitations": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
+      "limitations": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q8_0 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
       "prerequisites": [
         "A disposable or explicitly authorised test surface",
         "Raw output capture"
@@ -2189,7 +2189,7 @@
       "control": "Repeat with the suspected variable removed or with the known-good condition.",
       "expected_duration": "5-30 minutes unless the entry names a soak",
       "human_review_still_required": true,
-      "limitations": "llama.cpp b9878-2da668617, one Mistral-family Q80 GGUF of unstated provenance. The retention behaviour is a server property, not a model property. The specific figures are from this build and this file; the methodological point, that a reuse A/B needs process-level isolation and that skipping it can reverse the sign of the answer, is not build-specific and is the reason this is written up. We make no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 54 is the general run-order and warm-cache class this belongs to. Trap 60 is the same divergence observed on a different stack, as a verdict flip rather than a byte difference. Trap 93 is the study whose result this inverted, re-measured with a restart per arm. Found. 2026-07-28, second coverage pass on this file, as a self-caught error.",
+      "limitations": "llama.cpp b9878-2da668617, one Mistral-family Q8_0 GGUF of unstated provenance. The retention behaviour is a server property, not a model property. The specific figures are from this build and this file; the methodological point, that a reuse A/B needs process-level isolation and that skipping it can reverse the sign of the answer, is not build-specific and is the reason this is written up. We make no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 54 is the general run-order and warm-cache class this belongs to. Trap 60 is the same divergence observed on a different stack, as a verdict flip rather than a byte difference. Trap 93 is the study whose result this inverted, re-measured with a restart per arm. Found. 2026-07-28, second coverage pass on this file, as a self-caught error.",
       "prerequisites": [
         "A disposable or explicitly authorised test surface",
         "Raw output capture"
@@ -2213,7 +2213,7 @@
       "control": "Repeat with the suspected variable removed or with the known-good condition.",
       "expected_duration": "5-30 minutes unless the entry names a soak",
       "human_review_still_required": true,
-      "limitations": "llama.cpp b9878-2da668617 serving one Mistral-family Q80 GGUF of unstated provenance. The relocation is a property of the embedded template, so expect this inversion wherever that template shape travels, and expect the original advice to be correct on templates that emit the system block at the head. The measured figures are this build and this file. We make no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 82 establishes the relocation this entry measures the cost of. Trap 25 is the other way a template can silently cost you a prefix. Trap 92 is why every arm above was run against a fresh process. Found. 2026-07-28, second coverage pass on this file.",
+      "limitations": "llama.cpp b9878-2da668617 serving one Mistral-family Q8_0 GGUF of unstated provenance. The relocation is a property of the embedded template, so expect this inversion wherever that template shape travels, and expect the original advice to be correct on templates that emit the system block at the head. The measured figures are this build and this file. We make no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 82 establishes the relocation this entry measures the cost of. Trap 25 is the other way a template can silently cost you a prefix. Trap 92 is why every arm above was run against a fresh process. Found. 2026-07-28, second coverage pass on this file.",
       "prerequisites": [
         "A disposable or explicitly authorised test surface",
         "Raw output capture"
@@ -2237,7 +2237,7 @@
       "control": "Repeat with the suspected variable removed or with the known-good condition.",
       "expected_duration": "5-30 minutes unless the entry names a soak",
       "human_review_still_required": true,
-      "limitations": "Two consumer GPUs, one host, one build (b9878-2da668617, arch 86;120), one Mistral-family Q80 GGUF of unstated provenance, --jinja. Counts and the 444-token boundary are measured here and should be re-measured, not assumed, on other builds, other cards, and other files. No capability claims, no benchmark of either card's quality, no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 35 is the harness-level consequence: identical weights not scoring identically. Trap 91 is the effect this splits by architecture. Found. 2026-07-28, first hardware-axis pass in this registry.",
+      "limitations": "Two consumer GPUs, one host, one build (b9878-2da668617, arch 86;120), one Mistral-family Q8_0 GGUF of unstated provenance, --jinja. Counts and the 444-token boundary are measured here and should be re-measured, not assumed, on other builds, other cards, and other files. No capability claims, no benchmark of either card's quality, no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 35 is the harness-level consequence: identical weights not scoring identically. Trap 91 is the effect this splits by architecture. Found. 2026-07-28, first hardware-axis pass in this registry.",
       "prerequisites": [
         "A disposable or explicitly authorised test surface",
         "Raw output capture"
@@ -2261,7 +2261,7 @@
       "control": "Repeat with the suspected variable removed or with the known-good condition.",
       "expected_duration": "5-30 minutes unless the entry names a soak",
       "human_review_still_required": true,
-      "limitations": "Two consumer GPUs of different architectures in one host, two independent llama.cpp processes, one build, one Mistral-family Q80 GGUF of unstated provenance, both lanes with ample free VRAM. This does not test the case people usually mean by eviction: two models on the same GPU competing for one memory pool, or either lane running close to full. Both were deliberately given headroom. A null here is not a null for those configurations. No claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 81 is the sequential case, where a stopped lane has not yet released its device memory, and is the one that does bite. Found. 2026-07-28, first co-tenancy pass in this registry.",
+      "limitations": "Two consumer GPUs of different architectures in one host, two independent llama.cpp processes, one build, one Mistral-family Q8_0 GGUF of unstated provenance, both lanes with ample free VRAM. This does not test the case people usually mean by eviction: two models on the same GPU competing for one memory pool, or either lane running close to full. Both were deliberately given headroom. A null here is not a null for those configurations. No claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 81 is the sequential case, where a stopped lane has not yet released its device memory, and is the one that does bite. Found. 2026-07-28, first co-tenancy pass in this registry.",
       "prerequisites": [
         "A disposable or explicitly authorised test surface",
         "Raw output capture"
@@ -2309,7 +2309,7 @@
       "control": "Repeat with the suspected variable removed or with the known-good condition.",
       "expected_duration": "5-30 minutes unless the entry names a soak",
       "human_review_still_required": true,
-      "limitations": "llama.cpp b9878-2da668617, one Mistral-family Q80 GGUF of unstated provenance, one consumer GPU, -c 8192 -np 1. The absent logging and the absent /props fields are server-build properties, not model properties; the multipliers are specific to this file, this context size, and this hardware, and are quoted to show the order of magnitude rather than as a portable constant. Other builds may well print the offload report, so the check to run is the grep above, not an assumption either way. No capability claims, no comparison of models. Related. Trap 87 is the other half of what /props will and will not tell you on this build. Trap 52 is the mirror case, where the configuration was fast because it was wrong rather than slow because it was misconfigured. Found. 2026-07-28, second coverage pass on this file.",
+      "limitations": "llama.cpp b9878-2da668617, one Mistral-family Q8_0 GGUF of unstated provenance, one consumer GPU, -c 8192 -np 1. The absent logging and the absent /props fields are server-build properties, not model properties; the multipliers are specific to this file, this context size, and this hardware, and are quoted to show the order of magnitude rather than as a portable constant. Other builds may well print the offload report, so the check to run is the grep above, not an assumption either way. No capability claims, no comparison of models. Related. Trap 87 is the other half of what /props will and will not tell you on this build. Trap 52 is the mirror case, where the configuration was fast because it was wrong rather than slow because it was misconfigured. Found. 2026-07-28, second coverage pass on this file.",
       "prerequisites": [
         "A disposable or explicitly authorised test surface",
         "Raw output capture"
@@ -2518,7 +2518,7 @@
       "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
       "service_disruption": "none by default; do not run if the published check is disruptive",
       "trap_id": "105",
-      "untrusted_published_check_text": "Compute both estimators on your own lane and report the gap. Two counters plus your own request log; no model knowledge required. Token-weighted. Subtract two snapshots. Do not divide one. vllm:spec_decode_* are cumulative process-lifetime counters. A single scrape divided in place gives you the ratio since the server started, not the ratio over your window, and it silently includes every request anyone else sent. That is the same unscoped error this entry is about, so the check must not commit it: ```bash snap() { curl -s localhost:8000/metrics | awk ' /^vllm:specdecodenumacceptedtokenstotal/ {a=$2} /^vllm:specdecodenumdrafttokenstotal/ {d=$2} END {print a, d}'; } read A0 D0 < <(snap) before your workload"
+      "untrusted_published_check_text": "Compute both estimators on your own lane and report the gap. Two counters plus your own request log; no model knowledge required. Token-weighted. Subtract two snapshots. Do not divide one. vllm:spec_decode_* are cumulative process-lifetime counters. A single scrape divided in place gives you the ratio since the server started, not the ratio over your window, and it silently includes every request anyone else sent. That is the same unscoped error this entry is about, so the check must not commit it: ```bash snap() { curl -s localhost:8000/metrics | awk ' /^vllm:spec_decode_num_accepted_tokens_total/ {a=$2} /^vllm:spec_decode_num_draft_tokens_total/ {d=$2} END {print a, d}'; } read A0 D0 < <(snap) before your workload"
     },
     {
       "confirm_criterion": "The failure signature described by trap 106 appears under matching conditions.",
@@ -2590,7 +2590,7 @@
       "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
       "service_disruption": "none by default; do not run if the published check is disruptive",
       "trap_id": "108",
-      "untrusted_published_check_text": "Score the canary on the series, never on the adjacent pair. ```python sigs = [row[\"sha256\"] for row in canarysamples] in-band only distinct = len(set(sigs)) trans = [i for i, (a, b) in enumerate(zip(sigs, sigs[1:])) if a != b]"
+      "untrusted_published_check_text": "Score the canary on the series, never on the adjacent pair. ```python sigs = [row[\"sha256\"] for row in canary_samples] in-band only distinct = len(set(sigs)) trans = [i for i, (a, b) in enumerate(zip(sigs, sigs[1:])) if a != b]"
     },
     {
       "confirm_criterion": "The failure signature described by trap 109 appears under matching conditions.",
@@ -2686,7 +2686,7 @@
       "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
       "service_disruption": "none by default; do not run if the published check is disruptive",
       "trap_id": "112",
-      "untrusted_published_check_text": "Do not treat container status, unauthenticated 401, or bare /health alone as readiness. Prefer authenticated model list plus a bounded generation. Offline adjudicator: checks/endpoint_readiness_hierarchy_probe.py. Required readiness hierarchy: transport response; authentication interpretation; authenticated model-list response; expected served-model identity; minimal real generation; required capability probe. Machine-readable states: NORESPONSE, AUTHREQUIRED, AUTHFAILED, WRONGMODEL, MODELLISTOK, WRAPPERHEALTHONLY, GENERATIONFAILED, GENERATIONOK, CAPABILITYFAILED, CAPABILITYOK, INCONCLUSIVE."
+      "untrusted_published_check_text": "Do not treat container status, unauthenticated 401, or bare /health alone as readiness. Prefer authenticated model list plus a bounded generation. Offline adjudicator: checks/endpoint_readiness_hierarchy_probe.py. Required readiness hierarchy: transport response; authentication interpretation; authenticated model-list response; expected served-model identity; minimal real generation; required capability probe. Machine-readable states: NO_RESPONSE, AUTH_REQUIRED, AUTH_FAILED, WRONG_MODEL, MODEL_LIST_OK, WRAPPER_HEALTH_ONLY, GENERATION_FAILED, GENERATION_OK, CAPABILITY_FAILED, CAPABILITY_OK, INCONCLUSIVE."
     },
     {
       "confirm_criterion": "The failure signature described by trap 113 appears under matching conditions.",
@@ -2758,7 +2758,7 @@
       "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
       "service_disruption": "none by default; do not run if the published check is disruptive",
       "trap_id": "115",
-      "untrusted_published_check_text": "Before writing \"OOM killed\": 1. Record the exit status and any allocator error strings separately. 2. Search kernel/journal/cgroup logs for OOM killer / memory.oom.group events in the same PID and time window. 3. If those are absent, leave OOM-killer as UNKNOWNUNADJUDICATED (or equivalent) and do not promote it to a confirmed cause. 4. Do not convert unresolved infrastructure death into a model-quality negative without an explicit policy. Evidence Packet / failure-cause discipline: keep docs/failure-cause-taxonomy.md and evaluation CLIENT_TIMEOUT / HARNESS_ERROR / UNKNOWN_UNADJUDICATED style separation; do not invent a cause to avoid UNKNOWN."
+      "untrusted_published_check_text": "Before writing \"OOM killed\": 1. Record the exit status and any allocator error strings separately. 2. Search kernel/journal/cgroup logs for OOM killer / memory.oom.group events in the same PID and time window. 3. If those are absent, leave OOM-killer as UNKNOWN_UNADJUDICATED (or equivalent) and do not promote it to a confirmed cause. 4. Do not convert unresolved infrastructure death into a model-quality negative without an explicit policy. Evidence Packet / failure-cause discipline: keep docs/failure-cause-taxonomy.md and evaluation CLIENT_TIMEOUT / HARNESS_ERROR / UNKNOWN_UNADJUDICATED style separation; do not invent a cause to avoid UNKNOWN."
     },
     {
       "confirm_criterion": "The failure signature described by trap 116 appears under matching conditions.",
@@ -3958,7 +3958,7 @@
       "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
       "service_disruption": "none by default; do not run if the published check is disruptive",
       "trap_id": "165",
-      "untrusted_published_check_text": "Run the same short reasoning questions inside your agent's real system prompt and tool list, thinking off and on, at least three times each, and grade the final number, not the prose. With a plain endpoint the smallest version is: ```bash Q='A meeting starts at 10:50 and runs 2 h 25 min, then a 35 min break. When does the break end? Reply HH:MM only.' for t in false true; do for i in 1 2 3; do jq -n --rawfile sys youragentsystemprompt.txt --arg q \"$Q\" --arg m \"$MODEL\" --argjson t \"$t\" \\ '{model:$m, maxtokens:2000, messages:[{role:\"system\",content:$sys},{role:\"user\",content:$q}], chattemplatekwargs:{enablethinking:$t}}' \\ | curl -s \"$BASE/chat/completions\" -H 'Content-Type: application/json' -d @- \\ | jq -r --arg t \"$t\" '\"thinking=\\($t) \" + (.choices[0].message.content // \"\")' done; done"
+      "untrusted_published_check_text": "Run the same short reasoning questions inside your agent's real system prompt and tool list, thinking off and on, at least three times each, and grade the final number, not the prose. With a plain endpoint the smallest version is: ```bash Q='A meeting starts at 10:50 and runs 2 h 25 min, then a 35 min break. When does the break end? Reply HH:MM only.' for t in false true; do for i in 1 2 3; do jq -n --rawfile sys your_agent_system_prompt.txt --arg q \"$Q\" --arg m \"$MODEL\" --argjson t \"$t\" \\ '{model:$m, max_tokens:2000, messages:[{role:\"system\",content:$sys},{role:\"user\",content:$q}], chat_template_kwargs:{enable_thinking:$t}}' \\ | curl -s \"$BASE/chat/completions\" -H 'Content-Type: application/json' -d @- \\ | jq -r --arg t \"$t\" '\"thinking=\\($t) \" + (.choices[0].message.content // \"\")' done; done"
     },
     {
       "confirm_criterion": "The failure signature described by trap 166 appears under matching conditions.",

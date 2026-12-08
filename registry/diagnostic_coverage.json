@@ -691,7 +691,7 @@
       "id": "10",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Before downloading 160 GB, read the config, not the repo name: Then answer: which kernel family does this quant_method route to in YOUR build on YOUR arch, and is that the fast path or a weight-only fallback? If you cannot answer from the config plus your build, expect the fallback.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -1141,8 +1141,8 @@
       "id": "16",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
-          "confirm_criterion": "Bucket on extractable output first (did you get code that parses, an answer that scores), then split each bucket by finishreason to diagnose truncation versus loop versus verbosity. Never map finishreason directly to pass/fail.",
+          "can_prove_clean": false,
+          "confirm_criterion": "Bucket on extractable output first (did you get code that parses, an answer that scores), then split each bucket by finish_reason to diagnose truncation versus loop versus verbosity. Never map finish_reason directly to pass/fail.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
           "limitations": "",
@@ -1185,7 +1185,7 @@
         },
         "log_scan": {
           "can_prove_clean": false,
-          "confirm_criterion": "Bucket on extractable output first (did you get code that parses, an answer that scores), then split each bucket by finishreason to diagnose truncation versus loop versus verbosity. Never map finishreason directly to pass/fail.",
+          "confirm_criterion": "Bucket on extractable output first (did you get code that parses, an answer that scores), then split each bucket by finish_reason to diagnose truncation versus loop versus verbosity. Never map finish_reason directly to pass/fail.",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Absence of a signature is not proof of safety.",
@@ -1199,7 +1199,7 @@
         },
         "static_config": {
           "can_prove_clean": false,
-          "confirm_criterion": "Bucket on extractable output first (did you get code that parses, an answer that scores), then split each bucket by finishreason to diagnose truncation versus loop versus verbosity. Never map finishreason directly to pass/fail.",
+          "confirm_criterion": "Bucket on extractable output first (did you get code that parses, an answer that scores), then split each bucket by finish_reason to diagnose truncation versus loop versus verbosity. Never map finish_reason directly to pass/fail.",
           "expected_duration": "seconds",
           "implemented_checker": "minefield.results_inspector",
           "limitations": "Static configuration does not prove the live process used it.",
@@ -1444,7 +1444,7 @@
       "modalities": {
         "endpoint_probe": {
           "can_prove_clean": true,
-          "confirm_criterion": "Probe both field names on your lane, same transcript, before trusting either. Render a conversation whose prior assistant turn carries a uniquely marked reasoning string once under reasoning and once under reasoning_content, and diff the two renders (llama.cpp's /apply-template makes this deterministic; on other runtimes compare prompttokens and grep the assembled prompt for the marker, as in checks/preflighttemplate.py). The arm whose render contains the marker is your write field. If neither does, you are in trap 04 with no preservation path and need the kwarg route.",
+          "confirm_criterion": "Probe both field names on your lane, same transcript, before trusting either. Render a conversation whose prior assistant turn carries a uniquely marked reasoning string once under reasoning and once under reasoning_content, and diff the two renders (llama.cpp's /apply-template makes this deterministic; on other runtimes compare prompt_tokens and grep the assembled prompt for the marker, as in checks/preflight_template.py). The arm whose render contains the marker is your write field. If neither does, you are in trap 04 with no preservation path and need the kwarg route.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
           "limitations": "",
@@ -1487,7 +1487,7 @@
         },
         "log_scan": {
           "can_prove_clean": false,
-          "confirm_criterion": "Probe both field names on your lane, same transcript, before trusting either. Render a conversation whose prior assistant turn carries a uniquely marked reasoning string once under reasoning and once under reasoning_content, and diff the two renders (llama.cpp's /apply-template makes this deterministic; on other runtimes compare prompttokens and grep the assembled prompt for the marker, as in checks/preflighttemplate.py). The arm whose render contains the marker is your write field. If neither does, you are in trap 04 with no preservation path and need the kwarg route.",
+          "confirm_criterion": "Probe both field names on your lane, same transcript, before trusting either. Render a conversation whose prior assistant turn carries a uniquely marked reasoning string once under reasoning and once under reasoning_content, and diff the two renders (llama.cpp's /apply-template makes this deterministic; on other runtimes compare prompt_tokens and grep the assembled prompt for the marker, as in checks/preflight_template.py). The arm whose render contains the marker is your write field. If neither does, you are in trap 04 with no preservation path and need the kwarg route.",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Absence of a signature is not proof of safety.",
@@ -1501,7 +1501,7 @@
         },
         "static_config": {
           "can_prove_clean": false,
-          "confirm_criterion": "Probe both field names on your lane, same transcript, before trusting either. Render a conversation whose prior assistant turn carries a uniquely marked reasoning string once under reasoning and once under reasoning_content, and diff the two renders (llama.cpp's /apply-template makes this deterministic; on other runtimes compare prompttokens and grep the assembled prompt for the marker, as in checks/preflighttemplate.py). The arm whose render contains the marker is your write field. If neither does, you are in trap 04 with no preservation path and need the kwarg route.",
+          "confirm_criterion": "Probe both field names on your lane, same transcript, before trusting either. Render a conversation whose prior assistant turn carries a uniquely marked reasoning string once under reasoning and once under reasoning_content, and diff the two renders (llama.cpp's /apply-template makes this deterministic; on other runtimes compare prompt_tokens and grep the assembled prompt for the marker, as in checks/preflight_template.py). The arm whose render contains the marker is your write field. If neither does, you are in trap 04 with no preservation path and need the kwarg route.",
           "expected_duration": "seconds",
           "implemented_checker": "minefield.template_inspector",
           "limitations": "Static configuration does not prove the live process used it.",
@@ -1595,7 +1595,7 @@
       "id": "22",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Before trusting any per-family budget guidance: run your hardest routine task at your production ceiling on THE model you deploy, thinking on, and check for empty content at cap.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -1747,8 +1747,8 @@
       "id": "24",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
-          "confirm_criterion": "Render one tool-defined request through your actual serving path and read the assembled prompt, not the request: are the tool names and every argument key present and correctly delimited? Then diff that render against a reference Python Jinja2 render of the same template and messages (checks/preflighttemplate.py does the local reference render). Any divergence means the engine is part of your unit under test.",
+          "can_prove_clean": false,
+          "confirm_criterion": "Render one tool-defined request through your actual serving path and read the assembled prompt, not the request: are the tool names and every argument key present and correctly delimited? Then diff that render against a reference Python Jinja2 render of the same template and messages (checks/preflight_template.py does the local reference render). Any divergence means the engine is part of your unit under test.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
           "limitations": "",
@@ -1791,7 +1791,7 @@
         },
         "log_scan": {
           "can_prove_clean": false,
-          "confirm_criterion": "Render one tool-defined request through your actual serving path and read the assembled prompt, not the request: are the tool names and every argument key present and correctly delimited? Then diff that render against a reference Python Jinja2 render of the same template and messages (checks/preflighttemplate.py does the local reference render). Any divergence means the engine is part of your unit under test.",
+          "confirm_criterion": "Render one tool-defined request through your actual serving path and read the assembled prompt, not the request: are the tool names and every argument key present and correctly delimited? Then diff that render against a reference Python Jinja2 render of the same template and messages (checks/preflight_template.py does the local reference render). Any divergence means the engine is part of your unit under test.",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Absence of a signature is not proof of safety.",
@@ -1805,7 +1805,7 @@
         },
         "static_config": {
           "can_prove_clean": false,
-          "confirm_criterion": "Render one tool-defined request through your actual serving path and read the assembled prompt, not the request: are the tool names and every argument key present and correctly delimited? Then diff that render against a reference Python Jinja2 render of the same template and messages (checks/preflighttemplate.py does the local reference render). Any divergence means the engine is part of your unit under test.",
+          "confirm_criterion": "Render one tool-defined request through your actual serving path and read the assembled prompt, not the request: are the tool names and every argument key present and correctly delimited? Then diff that render against a reference Python Jinja2 render of the same template and messages (checks/preflight_template.py does the local reference render). Any divergence means the engine is part of your unit under test.",
           "expected_duration": "seconds",
           "implemented_checker": "minefield.template_inspector",
           "limitations": "Static configuration does not prove the live process used it.",
@@ -2124,7 +2124,7 @@
       "modalities": {
         "endpoint_probe": {
           "can_prove_clean": true,
-          "confirm_criterion": "Send the same hard prompt twice at your production maxtokens: once bare, once with the thinking kwarg enabled. If the kwarg arm hits the ceiling with empty content while the bare arm completes, every caller's kwarg surface is part of your budget model. Grep your callers for chat_template_kwargs.",
+          "confirm_criterion": "Send the same hard prompt twice at your production max_tokens: once bare, once with the thinking kwarg enabled. If the kwarg arm hits the ceiling with empty content while the bare arm completes, every caller's kwarg surface is part of your budget model. Grep your callers for chat_template_kwargs.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
           "limitations": "",
@@ -2167,7 +2167,7 @@
         },
         "log_scan": {
           "can_prove_clean": false,
-          "confirm_criterion": "Send the same hard prompt twice at your production maxtokens: once bare, once with the thinking kwarg enabled. If the kwarg arm hits the ceiling with empty content while the bare arm completes, every caller's kwarg surface is part of your budget model. Grep your callers for chat_template_kwargs.",
+          "confirm_criterion": "Send the same hard prompt twice at your production max_tokens: once bare, once with the thinking kwarg enabled. If the kwarg arm hits the ceiling with empty content while the bare arm completes, every caller's kwarg surface is part of your budget model. Grep your callers for chat_template_kwargs.",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Absence of a signature is not proof of safety.",
@@ -2181,7 +2181,7 @@
         },
         "static_config": {
           "can_prove_clean": false,
-          "confirm_criterion": "Send the same hard prompt twice at your production maxtokens: once bare, once with the thinking kwarg enabled. If the kwarg arm hits the ceiling with empty content while the bare arm completes, every caller's kwarg surface is part of your budget model. Grep your callers for chat_template_kwargs.",
+          "confirm_criterion": "Send the same hard prompt twice at your production max_tokens: once bare, once with the thinking kwarg enabled. If the kwarg arm hits the ceiling with empty content while the bare arm completes, every caller's kwarg surface is part of your budget model. Grep your callers for chat_template_kwargs.",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Static configuration does not prove the live process used it.",
@@ -2199,7 +2199,7 @@
       "id": "30",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Do not infer this from behavior; read it: 1. Pull chat_template.jinja (or the chat_template field of tokenizer_config.json) from the exact checkpoint your server loads, not from the family's canonical repo. 2. md5sum the template and record it next to your results; compare against the build you published against before comparing numbers (trap 03 is what happens when you do not). 3. Grep for the default system message and read the branch that guards it: does a caller system message replace it, merge with it, or leave it? Render all three arms (none, empty, real) through your serving path and diff the assembled prompts.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -2276,7 +2276,7 @@
       "modalities": {
         "endpoint_probe": {
           "can_prove_clean": false,
-          "confirm_criterion": "Run this in the same process as the eval, every run, and fail the run if it fails: 1. Take one gold item. Retrieve with the engine as-is; record the top ids. 2. Make a copy of the item with the expected-answer fields injected under obvious names (for example \"expecteddocumentid\", and \"expectedpath\" set to a sentinel like \"SHOULDNOTHELP\"). Retrieve again. The top ids must be identical. If injected answer metadata changes the ranking, the engine reads answer fields. 3. Grep the ranking source (everything above the test itself) for boost patterns keyed on expected ids or answer paths, for example: \"if docid in expectedids\", \"score -= 1000\", or candidate lookup by the expected file name stem. Any match fails. 4. Record the pass/fail and the engine source hash next to the metric. A number without an attached engine hash and a passing control is a claim, not a measurement. Also report, per run: candidate-pool hit rate for expected documents (the expected-id boost ceiling), and whether any ranking feature is derived from the answer key rather than the query.",
+          "confirm_criterion": "Run this in the same process as the eval, every run, and fail the run if it fails: 1. Take one gold item. Retrieve with the engine as-is; record the top ids. 2. Make a copy of the item with the expected-answer fields injected under obvious names (for example \"expected_document_id\", and \"expected_path\" set to a sentinel like \"SHOULD_NOT_HELP\"). Retrieve again. The top ids must be identical. If injected answer metadata changes the ranking, the engine reads answer fields. 3. Grep the ranking source (everything above the test itself) for boost patterns keyed on expected ids or answer paths, for example: \"if doc_id in expected_ids\", \"score -= 1000\", or candidate lookup by the expected file name stem. Any match fails. 4. Record the pass/fail and the engine source hash next to the metric. A number without an attached engine hash and a passing control is a claim, not a measurement. Also report, per run: candidate-pool hit rate for expected documents (the expected-id boost ceiling), and whether any ranking feature is derived from the answer key rather than the query.",
           "expected_duration": "under one minute",
           "implemented_checker": null,
           "limitations": "",
@@ -2317,7 +2317,7 @@
         },
         "log_scan": {
           "can_prove_clean": false,
-          "confirm_criterion": "Run this in the same process as the eval, every run, and fail the run if it fails: 1. Take one gold item. Retrieve with the engine as-is; record the top ids. 2. Make a copy of the item with the expected-answer fields injected under obvious names (for example \"expecteddocumentid\", and \"expectedpath\" set to a sentinel like \"SHOULDNOTHELP\"). Retrieve again. The top ids must be identical. If injected answer metadata changes the ranking, the engine reads answer fields. 3. Grep the ranking source (everything above the test itself) for boost patterns keyed on expected ids or answer paths, for example: \"if docid in expectedids\", \"score -= 1000\", or candidate lookup by the expected file name stem. Any match fails. 4. Record the pass/fail and the engine source hash next to the metric. A number without an attached engine hash and a passing control is a claim, not a measurement. Also report, per run: candidate-pool hit rate for expected documents (the expected-id boost ceiling), and whether any ranking feature is derived from the answer key rather than the query.",
+          "confirm_criterion": "Run this in the same process as the eval, every run, and fail the run if it fails: 1. Take one gold item. Retrieve with the engine as-is; record the top ids. 2. Make a copy of the item with the expected-answer fields injected under obvious names (for example \"expected_document_id\", and \"expected_path\" set to a sentinel like \"SHOULD_NOT_HELP\"). Retrieve again. The top ids must be identical. If injected answer metadata changes the ranking, the engine reads answer fields. 3. Grep the ranking source (everything above the test itself) for boost patterns keyed on expected ids or answer paths, for example: \"if doc_id in expected_ids\", \"score -= 1000\", or candidate lookup by the expected file name stem. Any match fails. 4. Record the pass/fail and the engine source hash next to the metric. A number without an attached engine hash and a passing control is a claim, not a measurement. Also report, per run: candidate-pool hit rate for expected documents (the expected-id boost ceiling), and whether any ranking feature is derived from the answer key rather than the query.",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Absence of a signature is not proof of safety.",
@@ -2331,7 +2331,7 @@
         },
         "static_config": {
           "can_prove_clean": false,
-          "confirm_criterion": "Run this in the same process as the eval, every run, and fail the run if it fails: 1. Take one gold item. Retrieve with the engine as-is; record the top ids. 2. Make a copy of the item with the expected-answer fields injected under obvious names (for example \"expecteddocumentid\", and \"expectedpath\" set to a sentinel like \"SHOULDNOTHELP\"). Retrieve again. The top ids must be identical. If injected answer metadata changes the ranking, the engine reads answer fields. 3. Grep the ranking source (everything above the test itself) for boost patterns keyed on expected ids or answer paths, for example: \"if docid in expectedids\", \"score -= 1000\", or candidate lookup by the expected file name stem. Any match fails. 4. Record the pass/fail and the engine source hash next to the metric. A number without an attached engine hash and a passing control is a claim, not a measurement. Also report, per run: candidate-pool hit rate for expected documents (the expected-id boost ceiling), and whether any ranking feature is derived from the answer key rather than the query.",
+          "confirm_criterion": "Run this in the same process as the eval, every run, and fail the run if it fails: 1. Take one gold item. Retrieve with the engine as-is; record the top ids. 2. Make a copy of the item with the expected-answer fields injected under obvious names (for example \"expected_document_id\", and \"expected_path\" set to a sentinel like \"SHOULD_NOT_HELP\"). Retrieve again. The top ids must be identical. If injected answer metadata changes the ranking, the engine reads answer fields. 3. Grep the ranking source (everything above the test itself) for boost patterns keyed on expected ids or answer paths, for example: \"if doc_id in expected_ids\", \"score -= 1000\", or candidate lookup by the expected file name stem. Any match fails. 4. Record the pass/fail and the engine source hash next to the metric. A number without an attached engine hash and a passing control is a claim, not a measurement. Also report, per run: candidate-pool hit rate for expected documents (the expected-id boost ceiling), and whether any ranking feature is derived from the answer key rather than the query.",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Static configuration does not prove the live process used it.",
@@ -2349,7 +2349,7 @@
       "id": "32",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Send one request with max_tokens greater than the server flag and read usage.completion_tokens. Cheap, definitive, and worth doing on any stack whose launch flags you are treating as guarantees.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -2795,7 +2795,7 @@
       "id": "38",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Take one generation from your offline pipeline and count the tags: Run it on the first rollout, not after the first training run. More generally, before trusting any offline pass rate, render one conversation through apply_chat_template with add_generation_prompt=True and read the tail of the string. Whatever the template appends after the assistant header is text your pipeline must reproduce.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -2872,7 +2872,7 @@
       "modalities": {
         "endpoint_probe": {
           "can_prove_clean": false,
-          "confirm_criterion": "Two lines, before any generation: ```python import os os.environ[\"CUDAVISIBLEDEVICES\"] = \"0,1\" set BEFORE importing torch",
+          "confirm_criterion": "Two lines, before any generation: ```python import os os.environ[\"CUDA_VISIBLE_DEVICES\"] = \"0,1\" set BEFORE importing torch",
           "expected_duration": "under one minute",
           "implemented_checker": null,
           "limitations": "",
@@ -2913,7 +2913,7 @@
         },
         "log_scan": {
           "can_prove_clean": false,
-          "confirm_criterion": "Two lines, before any generation: ```python import os os.environ[\"CUDAVISIBLEDEVICES\"] = \"0,1\" set BEFORE importing torch",
+          "confirm_criterion": "Two lines, before any generation: ```python import os os.environ[\"CUDA_VISIBLE_DEVICES\"] = \"0,1\" set BEFORE importing torch",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Absence of a signature is not proof of safety.",
@@ -2927,7 +2927,7 @@
         },
         "static_config": {
           "can_prove_clean": false,
-          "confirm_criterion": "Two lines, before any generation: ```python import os os.environ[\"CUDAVISIBLEDEVICES\"] = \"0,1\" set BEFORE importing torch",
+          "confirm_criterion": "Two lines, before any generation: ```python import os os.environ[\"CUDA_VISIBLE_DEVICES\"] = \"0,1\" set BEFORE importing torch",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Static configuration does not prove the live process used it.",
@@ -3613,7 +3613,7 @@
       "id": "49",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Assert the tokenized length, not the string length, and log the server's own count for every benchmark prompt. The tell that actually caught it: the KV-cache offset read 801 after a run labelled \"4096 context\". Any place your harness can observe a real token count, cache offset, server n_tokens, usage.prompt_tokens on a cold request, should be asserted against the target, not just printed. Related counting trap, same check: on some servers the API's prompt-token field is the delta from the cached prefix, not the absolute prompt length, so a warm request under-reports. Verify on a",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -4133,7 +4133,7 @@
       "id": "56",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Do not read the checkpoint; ask the server what it built. Run it for four cases: user only; system plus user; a system message placed after a user message; and a conversation carrying tools. If the second and third produce the same shape of thing, you have a role marker. If the third silently welds the system text onto the user's, you have this trap. Separately, hash the checkpoint's encoder module and record the hash next to your results, because that file, not a template, is what a re-upload changes.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -4361,7 +4361,7 @@
       "id": "59",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Two steps, and do not skip the second, because step one alone is what produces false confidence. 1. Read one real response body and list the message keys. Do not assume either field name, including the one in the vendor's own API documentation. 2. Resend a prior turn's reasoning and then look at the assembled prompt, not the model's answer. Use the server's render endpoint if it has one (/v1/chat/completions/render here) and search it for a distinctive string you planted in the reasoning. If the string is absent, the reasoning is not reaching the model no matter how convincingly the model discusses it. Asking the model whether it remembers is not a test; on this lane it answers yes either way.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -4437,7 +4437,7 @@
       "id": "60",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Send one long prompt with a fact at position zero. Record the answer, the finish_reason and the cache-hit delta from the server's metrics. Send the byte-identical prompt again immediately and record the same three. If the cache-hit fraction goes from roughly zero to roughly one and either the answer or the finish reason changes, you have this. Two requests, no configuration change, and it works on any server that exposes prefix-cache counters. To measure a lane honestly afterwards, make every evaluation prompt unique at the front, not just the back. A per-item nonce in the first tokens defeats prefix reuse; varying only the trailing question does not, because the shared head is what gets cached.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -4738,7 +4738,7 @@
       "modalities": {
         "endpoint_probe": {
           "can_prove_clean": true,
-          "confirm_criterion": "Two requests. Send your normal prompt, then send it again with /no_think appended somewhere harmless, both with your usual enable_thinking setting. Assert content is a non-empty string on both. More generally: assert non-empty content on every response, and treat a null with `finishreason: \"stop\"` as a hard failure rather than an empty answer, because those are two different things and only one of them is the model's opinion.",
+          "confirm_criterion": "Two requests. Send your normal prompt, then send it again with /no_think appended somewhere harmless, both with your usual enable_thinking setting. Assert content is a non-empty string on both. More generally: assert non-empty content on every response, and treat a null with `finish_reason: \"stop\"` as a hard failure rather than an empty answer, because those are two different things and only one of them is the model's opinion.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
           "limitations": "",
@@ -4781,7 +4781,7 @@
         },
         "log_scan": {
           "can_prove_clean": false,
-          "confirm_criterion": "Two requests. Send your normal prompt, then send it again with /no_think appended somewhere harmless, both with your usual enable_thinking setting. Assert content is a non-empty string on both. More generally: assert non-empty content on every response, and treat a null with `finishreason: \"stop\"` as a hard failure rather than an empty answer, because those are two different things and only one of them is the model's opinion.",
+          "confirm_criterion": "Two requests. Send your normal prompt, then send it again with /no_think appended somewhere harmless, both with your usual enable_thinking setting. Assert content is a non-empty string on both. More generally: assert non-empty content on every response, and treat a null with `finish_reason: \"stop\"` as a hard failure rather than an empty answer, because those are two different things and only one of them is the model's opinion.",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Absence of a signature is not proof of safety.",
@@ -4795,7 +4795,7 @@
         },
         "static_config": {
           "can_prove_clean": false,
-          "confirm_criterion": "Two requests. Send your normal prompt, then send it again with /no_think appended somewhere harmless, both with your usual enable_thinking setting. Assert content is a non-empty string on both. More generally: assert non-empty content on every response, and treat a null with `finishreason: \"stop\"` as a hard failure rather than an empty answer, because those are two different things and only one of them is the model's opinion.",
+          "confirm_criterion": "Two requests. Send your normal prompt, then send it again with /no_think appended somewhere harmless, both with your usual enable_thinking setting. Assert content is a non-empty string on both. More generally: assert non-empty content on every response, and treat a null with `finish_reason: \"stop\"` as a hard failure rather than an empty answer, because those are two different things and only one of them is the model's opinion.",
           "expected_duration": "seconds",
           "implemented_checker": "minefield.results_inspector",
           "limitations": "Static configuration does not prove the live process used it.",
@@ -4813,7 +4813,7 @@
       "id": "65",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Two steps, both cheap. 1. Read the parser source. It is small; the Super one is 1909 bytes. Grep it for kwarg reads. The kwargs a parser reads are not in the card, not in the template, and not discoverable from the API. 2. Send a request at a tight budget with and without the kwarg and compare content length.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -5117,7 +5117,7 @@
       "id": "69",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Render a prompt and read it. Specifically: render with no system message and grep for a system block; render with a tool message first and count <|im_start|> against <|im_end|>; render anything and look at the first character. The registry doctor's tag-balance check catches the second one on any lane with a render path, which since this session includes vLLM lanes.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -5941,7 +5941,7 @@
       "id": "80",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Detection first, because it is one request: ```python",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -6095,7 +6095,7 @@
           "confirm_criterion": "If SYS comes back next to U2 rather than at the head of the string, this lane cannot share a prefix across turns. Confirm the consequence with two sequential chat requests and read prompt_tokens_details.cached_tokens.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
-          "limitations": "Measured on one Mistral-family Q80 GGUF of unstated provenance, served on llama.cpp. The behaviour is a property of the embedded template, so expect it wherever this template shape travels, and expect it NOT to hold for templates that emit the system block once at the head. We make no claim about Mistral checkpoints generally, about any named model, or about any product.",
+          "limitations": "Measured on one Mistral-family Q8_0 GGUF of unstated provenance, served on llama.cpp. The behaviour is a property of the embedded template, so expect it wherever this template shape travels, and expect it NOT to hold for templates that emit the system block once at the head. We make no claim about Mistral checkpoints generally, about any named model, or about any product.",
           "possible_match_only": false,
           "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
           "required_inputs": [
@@ -6109,7 +6109,7 @@
           "confirm_criterion": "The failure signature described by trap 82 appears under matching conditions.",
           "expected_duration": "5-30 minutes unless the entry names a soak",
           "implemented_checker": null,
-          "limitations": "Measured on one Mistral-family Q80 GGUF of unstated provenance, served on llama.cpp. The behaviour is a property of the embedded template, so expect it wherever this template shape travels, and expect it NOT to hold for templates that emit the system block once at the head. We make no claim about Mistral checkpoints generally, about any named model, or about any product.",
+          "limitations": "Measured on one Mistral-family Q8_0 GGUF of unstated provenance, served on llama.cpp. The behaviour is a property of the embedded template, so expect it wherever this template shape travels, and expect it NOT to hold for templates that emit the system block once at the head. We make no claim about Mistral checkpoints generally, about any named model, or about any product.",
           "possible_match_only": true,
           "refute_criterion": "The paired control and test contradict the published failure signature.",
           "required_inputs": [
@@ -6167,11 +6167,11 @@
       "id": "83",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "If the first render is materially longer than the second, your no-system-prompt arm has a system prompt. Sending an explicit empty system message is the workaround on this template, because the if branch then assigns the empty string.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
-          "limitations": "One Mistral-family Q80 GGUF of unstated provenance. A template is free to do this and some do; the class is \"read the template's else branch before calling any arm a control\".",
+          "limitations": "One Mistral-family Q8_0 GGUF of unstated provenance. A template is free to do this and some do; the class is \"read the template's else branch before calling any arm a control\".",
           "possible_match_only": false,
           "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
           "required_inputs": [
@@ -6185,7 +6185,7 @@
           "confirm_criterion": "The failure signature described by trap 83 appears under matching conditions.",
           "expected_duration": "5-30 minutes unless the entry names a soak",
           "implemented_checker": null,
-          "limitations": "One Mistral-family Q80 GGUF of unstated provenance. A template is free to do this and some do; the class is \"read the template's else branch before calling any arm a control\".",
+          "limitations": "One Mistral-family Q8_0 GGUF of unstated provenance. A template is free to do this and some do; the class is \"read the template's else branch before calling any arm a control\".",
           "possible_match_only": true,
           "refute_criterion": "The paired control and test contradict the published failure signature.",
           "required_inputs": [
@@ -6247,7 +6247,7 @@
           "confirm_criterion": "Send the four-message sequence in row four to /apply-template. If it 400s, your agent loop needs the intervening assistant turn.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
-          "limitations": "One Mistral-family Q80 GGUF of unstated provenance on llama.cpp. The alternation-plus-exemption shape is the portable part; check your own template for it.",
+          "limitations": "One Mistral-family Q8_0 GGUF of unstated provenance on llama.cpp. The alternation-plus-exemption shape is the portable part; check your own template for it.",
           "possible_match_only": false,
           "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
           "required_inputs": [
@@ -6261,7 +6261,7 @@
           "confirm_criterion": "The failure signature described by trap 84 appears under matching conditions.",
           "expected_duration": "5-30 minutes unless the entry names a soak",
           "implemented_checker": null,
-          "limitations": "One Mistral-family Q80 GGUF of unstated provenance on llama.cpp. The alternation-plus-exemption shape is the portable part; check your own template for it.",
+          "limitations": "One Mistral-family Q8_0 GGUF of unstated provenance on llama.cpp. The alternation-plus-exemption shape is the portable part; check your own template for it.",
           "possible_match_only": true,
           "refute_criterion": "The paired control and test contradict the published failure signature.",
           "required_inputs": [
@@ -6323,7 +6323,7 @@
           "confirm_criterion": "Send the string form and the bool form of enable_thinking and compare status codes; then grep the template for the kwarg name. The pair of answers is the finding. Clients that build kwargs from environment variables, YAML, or query strings produce strings by default, which is what makes the string row the common one in production.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
-          "limitations": "llama.cpp b9878-2da668617 serving one Mistral-family Q80 GGUF of unstated provenance. The typed-by-name behaviour is a server property, so it should travel across models on this build; the \"no effect\" half is a property of this template.",
+          "limitations": "llama.cpp b9878-2da668617 serving one Mistral-family Q8_0 GGUF of unstated provenance. The typed-by-name behaviour is a server property, so it should travel across models on this build; the \"no effect\" half is a property of this template.",
           "possible_match_only": false,
           "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
           "required_inputs": [
@@ -6337,7 +6337,7 @@
           "confirm_criterion": "The failure signature described by trap 85 appears under matching conditions.",
           "expected_duration": "5-30 minutes unless the entry names a soak",
           "implemented_checker": null,
-          "limitations": "llama.cpp b9878-2da668617 serving one Mistral-family Q80 GGUF of unstated provenance. The typed-by-name behaviour is a server property, so it should travel across models on this build; the \"no effect\" half is a property of this template.",
+          "limitations": "llama.cpp b9878-2da668617 serving one Mistral-family Q8_0 GGUF of unstated provenance. The typed-by-name behaviour is a server property, so it should travel across models on this build; the \"no effect\" half is a property of this template.",
           "possible_match_only": true,
           "refute_criterion": "The paired control and test contradict the published failure signature.",
           "required_inputs": [
@@ -6399,7 +6399,7 @@
           "confirm_criterion": "Send the same assistant text in last position and in second-to-last position to /apply-template and diff the two strings around it. If the delimiters differ, your prefill is not the conversation your multi-turn arm produces, and the two will not share a cache prefix.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
-          "limitations": "One Mistral-family Q80 GGUF of unstated provenance on llama.cpp b9878. The mechanism is a server-side prefill path, so it should travel across templates on this build; the exact delimiters are a property of this template.",
+          "limitations": "One Mistral-family Q8_0 GGUF of unstated provenance on llama.cpp b9878. The mechanism is a server-side prefill path, so it should travel across templates on this build; the exact delimiters are a property of this template.",
           "possible_match_only": false,
           "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
           "required_inputs": [
@@ -6413,7 +6413,7 @@
           "confirm_criterion": "The failure signature described by trap 86 appears under matching conditions.",
           "expected_duration": "5-30 minutes unless the entry names a soak",
           "implemented_checker": null,
-          "limitations": "One Mistral-family Q80 GGUF of unstated provenance on llama.cpp b9878. The mechanism is a server-side prefill path, so it should travel across templates on this build; the exact delimiters are a property of this template.",
+          "limitations": "One Mistral-family Q8_0 GGUF of unstated provenance on llama.cpp b9878. The mechanism is a server-side prefill path, so it should travel across templates on this build; the exact delimiters are a property of this template.",
           "possible_match_only": true,
           "refute_criterion": "The paired control and test contradict the published failure signature.",
           "required_inputs": [
@@ -6548,10 +6548,10 @@
       "modalities": {
         "endpoint_probe": {
           "can_prove_clean": true,
-          "confirm_criterion": "Warm a long prefix, send the same prefix with `cacheprompt: false`, and read the cached-token count in the usage block. Then send it once more with the default and confirm the cache survived.",
+          "confirm_criterion": "Warm a long prefix, send the same prefix with `cache_prompt: false`, and read the cached-token count in the usage block. Then send it once more with the default and confirm the cache survived.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
-          "limitations": "It says the flag is honoured on this build. It does not refute the prior findings on their stacks; isolation is a per-implementation property and the sensible reading is that the claim needs a build qualifier rather than being true or false in general. Anyone carrying the \"cacheprompt does not isolate\" warning forward should name the stack it was measured on.",
+          "limitations": "It says the flag is honoured on this build. It does not refute the prior findings on their stacks; isolation is a per-implementation property and the sensible reading is that the claim needs a build qualifier rather than being true or false in general. Anyone carrying the \"cache_prompt does not isolate\" warning forward should name the stack it was measured on.",
           "possible_match_only": false,
           "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
           "required_inputs": [
@@ -6565,7 +6565,7 @@
           "confirm_criterion": "The failure signature described by trap 88 appears under matching conditions.",
           "expected_duration": "5-30 minutes unless the entry names a soak",
           "implemented_checker": null,
-          "limitations": "It says the flag is honoured on this build. It does not refute the prior findings on their stacks; isolation is a per-implementation property and the sensible reading is that the claim needs a build qualifier rather than being true or false in general. Anyone carrying the \"cacheprompt does not isolate\" warning forward should name the stack it was measured on.",
+          "limitations": "It says the flag is honoured on this build. It does not refute the prior findings on their stacks; isolation is a per-implementation property and the sensible reading is that the claim needs a build qualifier rather than being true or false in general. Anyone carrying the \"cache_prompt does not isolate\" warning forward should name the stack it was measured on.",
           "possible_match_only": true,
           "refute_criterion": "The paired control and test contradict the published failure signature.",
           "required_inputs": [
@@ -6591,7 +6591,7 @@
         },
         "log_scan": {
           "can_prove_clean": false,
-          "confirm_criterion": "Warm a long prefix, send the same prefix with `cacheprompt: false`, and read the cached-token count in the usage block. Then send it once more with the default and confirm the cache survived.",
+          "confirm_criterion": "Warm a long prefix, send the same prefix with `cache_prompt: false`, and read the cached-token count in the usage block. Then send it once more with the default and confirm the cache survived.",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Absence of a signature is not proof of safety.",
@@ -6605,7 +6605,7 @@
         },
         "static_config": {
           "can_prove_clean": false,
-          "confirm_criterion": "Warm a long prefix, send the same prefix with `cacheprompt: false`, and read the cached-token count in the usage block. Then send it once more with the default and confirm the cache survived.",
+          "confirm_criterion": "Warm a long prefix, send the same prefix with `cache_prompt: false`, and read the cached-token count in the usage block. Then send it once more with the default and confirm the cache survived.",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Static configuration does not prove the live process used it.",
@@ -6771,11 +6771,11 @@
       "id": "91",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Send N identical requests at concurrency 2 with a prompt of at least a few hundred tokens, temperature: 0, a fixed seed, and cache_prompt: false, then hash the completions: ```bash",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
-          "limitations": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
+          "limitations": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q8_0 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
           "possible_match_only": false,
           "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
           "required_inputs": [
@@ -6789,7 +6789,7 @@
           "confirm_criterion": "The failure signature described by trap 91 appears under matching conditions.",
           "expected_duration": "5-30 minutes unless the entry names a soak",
           "implemented_checker": null,
-          "limitations": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
+          "limitations": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q8_0 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
           "possible_match_only": true,
           "refute_criterion": "The paired control and test contradict the published failure signature.",
           "required_inputs": [
@@ -6851,7 +6851,7 @@
           "confirm_criterion": "1. Run any prefix-reuse A/B twice against one long-lived server, in opposite arm orders. If the arms disagree between the two runs, the cache is carrying state. 2. Confirm the isolation is real by asserting cached_tokens == 0 on the first request after each restart. If it is not zero, the arm is contaminated and the number should not be reported.",
           "expected_duration": "under one minute",
           "implemented_checker": null,
-          "limitations": "llama.cpp b9878-2da668617, one Mistral-family Q80 GGUF of unstated provenance. The retention behaviour is a server property, not a model property. The specific figures are from this build and this file; the methodological point, that a reuse A/B needs process-level isolation and that skipping it can reverse the sign of the answer, is not build-specific and is the reason this is written up. We make no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 54 is the general run-order and warm-cache class this belongs to. Trap 60 is the same divergence observed on a different stack, as a verdict flip rather than a byte difference. Trap 93 is the study whose result this inverted, re-measured with a restart per arm. Found. 2026-07-28, second coverage pass on this file, as a self-caught error.",
+          "limitations": "llama.cpp b9878-2da668617, one Mistral-family Q8_0 GGUF of unstated provenance. The retention behaviour is a server property, not a model property. The specific figures are from this build and this file; the methodological point, that a reuse A/B needs process-level isolation and that skipping it can reverse the sign of the answer, is not build-specific and is the reason this is written up. We make no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 54 is the general run-order and warm-cache class this belongs to. Trap 60 is the same divergence observed on a different stack, as a verdict flip rather than a byte difference. Trap 93 is the study whose result this inverted, re-measured with a restart per arm. Found. 2026-07-28, second coverage pass on this file, as a self-caught error.",
           "possible_match_only": true,
           "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
           "required_inputs": [],
@@ -6863,7 +6863,7 @@
           "confirm_criterion": "The failure signature described by trap 92 appears under matching conditions.",
           "expected_duration": "5-30 minutes unless the entry names a soak",
           "implemented_checker": null,
-          "limitations": "llama.cpp b9878-2da668617, one Mistral-family Q80 GGUF of unstated provenance. The retention behaviour is a server property, not a model property. The specific figures are from this build and this file; the methodological point, that a reuse A/B needs process-level isolation and that skipping it can reverse the sign of the answer, is not build-specific and is the reason this is written up. We make no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 54 is the general run-order and warm-cache class this belongs to. Trap 60 is the same divergence observed on a different stack, as a verdict flip rather than a byte difference. Trap 93 is the study whose result this inverted, re-measured with a restart per arm. Found. 2026-07-28, second coverage pass on this file, as a self-caught error.",
+          "limitations": "llama.cpp b9878-2da668617, one Mistral-family Q8_0 GGUF of unstated provenance. The retention behaviour is a server property, not a model property. The specific figures are from this build and this file; the methodological point, that a reuse A/B needs process-level isolation and that skipping it can reverse the sign of the answer, is not build-specific and is the reason this is written up. We make no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 54 is the general run-order and warm-cache class this belongs to. Trap 60 is the same divergence observed on a different stack, as a verdict flip rather than a byte difference. Trap 93 is the study whose result this inverted, re-measured with a restart per arm. Found. 2026-07-28, second coverage pass on this file, as a self-caught error.",
           "possible_match_only": true,
           "refute_criterion": "The paired control and test contradict the published failure signature.",
           "required_inputs": [
@@ -6921,11 +6921,11 @@
       "id": "93",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Render a three-turn history and see where the system text lands: If SYSMARK comes back next to U2 instead of at the head, then the system prompt is not your prefix, and clock-in-system advice does not apply to this lane. Then confirm with two arms, volatile text at the head of the first user turn against the same text held static, reading cached_tokens per turn, with a server restart between the arms.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
-          "limitations": "llama.cpp b9878-2da668617 serving one Mistral-family Q80 GGUF of unstated provenance. The relocation is a property of the embedded template, so expect this inversion wherever that template shape travels, and expect the original advice to be correct on templates that emit the system block at the head. The measured figures are this build and this file. We make no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 82 establishes the relocation this entry measures the cost of. Trap 25 is the other way a template can silently cost you a prefix. Trap 92 is why every arm above was run against a fresh process. Found. 2026-07-28, second coverage pass on this file.",
+          "limitations": "llama.cpp b9878-2da668617 serving one Mistral-family Q8_0 GGUF of unstated provenance. The relocation is a property of the embedded template, so expect this inversion wherever that template shape travels, and expect the original advice to be correct on templates that emit the system block at the head. The measured figures are this build and this file. We make no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 82 establishes the relocation this entry measures the cost of. Trap 25 is the other way a template can silently cost you a prefix. Trap 92 is why every arm above was run against a fresh process. Found. 2026-07-28, second coverage pass on this file.",
           "possible_match_only": false,
           "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
           "required_inputs": [
@@ -6939,7 +6939,7 @@
           "confirm_criterion": "The failure signature described by trap 93 appears under matching conditions.",
           "expected_duration": "5-30 minutes unless the entry names a soak",
           "implemented_checker": null,
-          "limitations": "llama.cpp b9878-2da668617 serving one Mistral-family Q80 GGUF of unstated provenance. The relocation is a property of the embedded template, so expect this inversion wherever that template shape travels, and expect the original advice to be correct on templates that emit the system block at the head. The measured figures are this build and this file. We make no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 82 establishes the relocation this entry measures the cost of. Trap 25 is the other way a template can silently cost you a prefix. Trap 92 is why every arm above was run against a fresh process. Found. 2026-07-28, second coverage pass on this file.",
+          "limitations": "llama.cpp b9878-2da668617 serving one Mistral-family Q8_0 GGUF of unstated provenance. The relocation is a property of the embedded template, so expect this inversion wherever that template shape travels, and expect the original advice to be correct on templates that emit the system block at the head. The measured figures are this build and this file. We make no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 82 establishes the relocation this entry measures the cost of. Trap 25 is the other way a template can silently cost you a prefix. Trap 92 is why every arm above was run against a fresh process. Found. 2026-07-28, second coverage pass on this file.",
           "possible_match_only": true,
           "refute_criterion": "The paired control and test contradict the published failure signature.",
           "required_inputs": [
@@ -7001,7 +7001,7 @@
           "confirm_criterion": "Serve the same file twice from one host, one process pinned per GPU with CUDA_VISIBLE_DEVICES, same flags. Run the hash sweep from trap 91 against both ports at a prompt length above the floor, at concurrency 2, with cache_prompt: false. Compare the distinct-hash counts per port, not the answers.",
           "expected_duration": "under one minute",
           "implemented_checker": null,
-          "limitations": "Two consumer GPUs, one host, one build (b9878-2da668617, arch 86;120), one Mistral-family Q80 GGUF of unstated provenance, --jinja. Counts and the 444-token boundary are measured here and should be re-measured, not assumed, on other builds, other cards, and other files. No capability claims, no benchmark of either card's quality, no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 35 is the harness-level consequence: identical weights not scoring identically. Trap 91 is the effect this splits by architecture. Found. 2026-07-28, first hardware-axis pass in this registry.",
+          "limitations": "Two consumer GPUs, one host, one build (b9878-2da668617, arch 86;120), one Mistral-family Q8_0 GGUF of unstated provenance, --jinja. Counts and the 444-token boundary are measured here and should be re-measured, not assumed, on other builds, other cards, and other files. No capability claims, no benchmark of either card's quality, no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 35 is the harness-level consequence: identical weights not scoring identically. Trap 91 is the effect this splits by architecture. Found. 2026-07-28, first hardware-axis pass in this registry.",
           "possible_match_only": true,
           "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
           "required_inputs": [],
@@ -7013,7 +7013,7 @@
           "confirm_criterion": "The failure signature described by trap 94 appears under matching conditions.",
           "expected_duration": "5-30 minutes unless the entry names a soak",
           "implemented_checker": null,
-          "limitations": "Two consumer GPUs, one host, one build (b9878-2da668617, arch 86;120), one Mistral-family Q80 GGUF of unstated provenance, --jinja. Counts and the 444-token boundary are measured here and should be re-measured, not assumed, on other builds, other cards, and other files. No capability claims, no benchmark of either card's quality, no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 35 is the harness-level consequence: identical weights not scoring identically. Trap 91 is the effect this splits by architecture. Found. 2026-07-28, first hardware-axis pass in this registry.",
+          "limitations": "Two consumer GPUs, one host, one build (b9878-2da668617, arch 86;120), one Mistral-family Q8_0 GGUF of unstated provenance, --jinja. Counts and the 444-token boundary are measured here and should be re-measured, not assumed, on other builds, other cards, and other files. No capability claims, no benchmark of either card's quality, no claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 35 is the harness-level consequence: identical weights not scoring identically. Trap 91 is the effect this splits by architecture. Found. 2026-07-28, first hardware-axis pass in this registry.",
           "possible_match_only": true,
           "refute_criterion": "The paired control and test contradict the published failure signature.",
           "required_inputs": [
@@ -7075,7 +7075,7 @@
           "confirm_criterion": "Serve the same model twice, one process pinned per GPU with CUDA_VISIBLE_DEVICES, confirm both have memory headroom, then run any throughput or determinism probe twice, once with one lane idle and once with both driven in parallel, and compare. Verify readiness with a completed generation on each lane, not with an endpoint answering.",
           "expected_duration": "under one minute",
           "implemented_checker": null,
-          "limitations": "Two consumer GPUs of different architectures in one host, two independent llama.cpp processes, one build, one Mistral-family Q80 GGUF of unstated provenance, both lanes with ample free VRAM. This does not test the case people usually mean by eviction: two models on the same GPU competing for one memory pool, or either lane running close to full. Both were deliberately given headroom. A null here is not a null for those configurations. No claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 81 is the sequential case, where a stopped lane has not yet released its device memory, and is the one that does bite. Found. 2026-07-28, first co-tenancy pass in this registry.",
+          "limitations": "Two consumer GPUs of different architectures in one host, two independent llama.cpp processes, one build, one Mistral-family Q8_0 GGUF of unstated provenance, both lanes with ample free VRAM. This does not test the case people usually mean by eviction: two models on the same GPU competing for one memory pool, or either lane running close to full. Both were deliberately given headroom. A null here is not a null for those configurations. No claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 81 is the sequential case, where a stopped lane has not yet released its device memory, and is the one that does bite. Found. 2026-07-28, first co-tenancy pass in this registry.",
           "possible_match_only": true,
           "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
           "required_inputs": [],
@@ -7087,7 +7087,7 @@
           "confirm_criterion": "The failure signature described by trap 95 appears under matching conditions.",
           "expected_duration": "5-30 minutes unless the entry names a soak",
           "implemented_checker": null,
-          "limitations": "Two consumer GPUs of different architectures in one host, two independent llama.cpp processes, one build, one Mistral-family Q80 GGUF of unstated provenance, both lanes with ample free VRAM. This does not test the case people usually mean by eviction: two models on the same GPU competing for one memory pool, or either lane running close to full. Both were deliberately given headroom. A null here is not a null for those configurations. No claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 81 is the sequential case, where a stopped lane has not yet released its device memory, and is the one that does bite. Found. 2026-07-28, first co-tenancy pass in this registry.",
+          "limitations": "Two consumer GPUs of different architectures in one host, two independent llama.cpp processes, one build, one Mistral-family Q8_0 GGUF of unstated provenance, both lanes with ample free VRAM. This does not test the case people usually mean by eviction: two models on the same GPU competing for one memory pool, or either lane running close to full. Both were deliberately given headroom. A null here is not a null for those configurations. No claim about Mistral checkpoints generally, about any named model, or about any product. Related. Trap 81 is the sequential case, where a stopped lane has not yet released its device memory, and is the one that does bite. Found. 2026-07-28, first co-tenancy pass in this registry.",
           "possible_match_only": true,
           "refute_criterion": "The paired control and test contradict the published failure signature.",
           "required_inputs": [
@@ -7145,7 +7145,7 @@
       "id": "96",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "The output contradicts itself, so no external reference is needed: That is a strict inequality violation on this platform, which makes it a clean fail rather than a judgement call. Anything reading free VRAM for capacity decisions should take it from the driver (nvidia-smi --query-gpu=memory.free), not from the serving binary, and should assert the above before trusting either.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -7225,7 +7225,7 @@
           "confirm_criterion": "Decode throughput itself, compared against a known-good full-offload figure for the same file and flags. That requires having recorded such a figure, which is the practical recommendation: capture decode tok/s at full offload once, per file per lane, and treat it as the reference. Absent that reference there is no signal on this build, which is the finding. If the launch command is reachable, read -ngl off the process arguments rather than asking the server: it is the only place the value is reliably visible.",
           "expected_duration": "under one minute",
           "implemented_checker": null,
-          "limitations": "llama.cpp b9878-2da668617, one Mistral-family Q80 GGUF of unstated provenance, one consumer GPU, -c 8192 -np 1. The absent logging and the absent /props fields are server-build properties, not model properties; the multipliers are specific to this file, this context size, and this hardware, and are quoted to show the order of magnitude rather than as a portable constant. Other builds may well print the offload report, so the check to run is the grep above, not an assumption either way. No capability claims, no comparison of models. Related. Trap 87 is the other half of what /props will and will not tell you on this build. Trap 52 is the mirror case, where the configuration was fast because it was wrong rather than slow because it was misconfigured. Found. 2026-07-28, second coverage pass on this file.",
+          "limitations": "llama.cpp b9878-2da668617, one Mistral-family Q8_0 GGUF of unstated provenance, one consumer GPU, -c 8192 -np 1. The absent logging and the absent /props fields are server-build properties, not model properties; the multipliers are specific to this file, this context size, and this hardware, and are quoted to show the order of magnitude rather than as a portable constant. Other builds may well print the offload report, so the check to run is the grep above, not an assumption either way. No capability claims, no comparison of models. Related. Trap 87 is the other half of what /props will and will not tell you on this build. Trap 52 is the mirror case, where the configuration was fast because it was wrong rather than slow because it was misconfigured. Found. 2026-07-28, second coverage pass on this file.",
           "possible_match_only": true,
           "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
           "required_inputs": [],
@@ -7237,7 +7237,7 @@
           "confirm_criterion": "The failure signature described by trap 97 appears under matching conditions.",
           "expected_duration": "5-30 minutes unless the entry names a soak",
           "implemented_checker": null,
-          "limitations": "llama.cpp b9878-2da668617, one Mistral-family Q80 GGUF of unstated provenance, one consumer GPU, -c 8192 -np 1. The absent logging and the absent /props fields are server-build properties, not model properties; the multipliers are specific to this file, this context size, and this hardware, and are quoted to show the order of magnitude rather than as a portable constant. Other builds may well print the offload report, so the check to run is the grep above, not an assumption either way. No capability claims, no comparison of models. Related. Trap 87 is the other half of what /props will and will not tell you on this build. Trap 52 is the mirror case, where the configuration was fast because it was wrong rather than slow because it was misconfigured. Found. 2026-07-28, second coverage pass on this file.",
+          "limitations": "llama.cpp b9878-2da668617, one Mistral-family Q8_0 GGUF of unstated provenance, one consumer GPU, -c 8192 -np 1. The absent logging and the absent /props fields are server-build properties, not model properties; the multipliers are specific to this file, this context size, and this hardware, and are quoted to show the order of magnitude rather than as a portable constant. Other builds may well print the offload report, so the check to run is the grep above, not an assumption either way. No capability claims, no comparison of models. Related. Trap 87 is the other half of what /props will and will not tell you on this build. Trap 52 is the mirror case, where the configuration was fast because it was wrong rather than slow because it was misconfigured. Found. 2026-07-28, second coverage pass on this file.",
           "possible_match_only": true,
           "refute_criterion": "The paired control and test contradict the published failure signature.",
           "required_inputs": [
@@ -7814,7 +7814,7 @@
       "modalities": {
         "endpoint_probe": {
           "can_prove_clean": false,
-          "confirm_criterion": "Compute both estimators on your own lane and report the gap. Two counters plus your own request log; no model knowledge required. Token-weighted. Subtract two snapshots. Do not divide one. vllm:spec_decode_* are cumulative process-lifetime counters. A single scrape divided in place gives you the ratio since the server started, not the ratio over your window, and it silently includes every request anyone else sent. That is the same unscoped error this entry is about, so the check must not commit it: ```bash snap() { curl -s localhost:8000/metrics | awk ' /^vllm:specdecodenumacceptedtokenstotal/ {a=$2} /^vllm:specdecodenumdrafttokenstotal/ {d=$2} END {print a, d}'; } read A0 D0 < <(snap) before your workload",
+          "confirm_criterion": "Compute both estimators on your own lane and report the gap. Two counters plus your own request log; no model knowledge required. Token-weighted. Subtract two snapshots. Do not divide one. vllm:spec_decode_* are cumulative process-lifetime counters. A single scrape divided in place gives you the ratio since the server started, not the ratio over your window, and it silently includes every request anyone else sent. That is the same unscoped error this entry is about, so the check must not commit it: ```bash snap() { curl -s localhost:8000/metrics | awk ' /^vllm:spec_decode_num_accepted_tokens_total/ {a=$2} /^vllm:spec_decode_num_draft_tokens_total/ {d=$2} END {print a, d}'; } read A0 D0 < <(snap) before your workload",
           "expected_duration": "under one minute",
           "implemented_checker": null,
           "limitations": "",
@@ -7855,7 +7855,7 @@
         },
         "log_scan": {
           "can_prove_clean": false,
-          "confirm_criterion": "Compute both estimators on your own lane and report the gap. Two counters plus your own request log; no model knowledge required. Token-weighted. Subtract two snapshots. Do not divide one. vllm:spec_decode_* are cumulative process-lifetime counters. A single scrape divided in place gives you the ratio since the server started, not the ratio over your window, and it silently includes every request anyone else sent. That is the same unscoped error this entry is about, so the check must not commit it: ```bash snap() { curl -s localhost:8000/metrics | awk ' /^vllm:specdecodenumacceptedtokenstotal/ {a=$2} /^vllm:specdecodenumdrafttokenstotal/ {d=$2} END {print a, d}'; } read A0 D0 < <(snap) before your workload",
+          "confirm_criterion": "Compute both estimators on your own lane and report the gap. Two counters plus your own request log; no model knowledge required. Token-weighted. Subtract two snapshots. Do not divide one. vllm:spec_decode_* are cumulative process-lifetime counters. A single scrape divided in place gives you the ratio since the server started, not the ratio over your window, and it silently includes every request anyone else sent. That is the same unscoped error this entry is about, so the check must not commit it: ```bash snap() { curl -s localhost:8000/metrics | awk ' /^vllm:spec_decode_num_accepted_tokens_total/ {a=$2} /^vllm:spec_decode_num_draft_tokens_total/ {d=$2} END {print a, d}'; } read A0 D0 < <(snap) before your workload",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Absence of a signature is not proof of safety.",
@@ -7869,7 +7869,7 @@
         },
         "static_config": {
           "can_prove_clean": false,
-          "confirm_criterion": "Compute both estimators on your own lane and report the gap. Two counters plus your own request log; no model knowledge required. Token-weighted. Subtract two snapshots. Do not divide one. vllm:spec_decode_* are cumulative process-lifetime counters. A single scrape divided in place gives you the ratio since the server started, not the ratio over your window, and it silently includes every request anyone else sent. That is the same unscoped error this entry is about, so the check must not commit it: ```bash snap() { curl -s localhost:8000/metrics | awk ' /^vllm:specdecodenumacceptedtokenstotal/ {a=$2} /^vllm:specdecodenumdrafttokenstotal/ {d=$2} END {print a, d}'; } read A0 D0 < <(snap) before your workload",
+          "confirm_criterion": "Compute both estimators on your own lane and report the gap. Two counters plus your own request log; no model knowledge required. Token-weighted. Subtract two snapshots. Do not divide one. vllm:spec_decode_* are cumulative process-lifetime counters. A single scrape divided in place gives you the ratio since the server started, not the ratio over your window, and it silently includes every request anyone else sent. That is the same unscoped error this entry is about, so the check must not commit it: ```bash snap() { curl -s localhost:8000/metrics | awk ' /^vllm:spec_decode_num_accepted_tokens_total/ {a=$2} /^vllm:spec_decode_num_draft_tokens_total/ {d=$2} END {print a, d}'; } read A0 D0 < <(snap) before your workload",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Static configuration does not prove the live process used it.",
@@ -7887,7 +7887,7 @@
       "id": "106",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Do not alert on occupancy. Decide with two counters plus the shape of the curve: Sample it on a fixed request-count interval, not a time interval, and read it as: | occupancy | preemptions rising | verdict | |---|---|---| | climbing | no | cache filling. Normal. Wait for the plateau. | | plateaued | no | steady state. This is health, at any percentage. | | any | yes | real pressure. Act on this, not on the percentage. | | climbing | no, but never plateaus and requests slow | investigate; you may genuinely be leaking |",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -8038,7 +8038,7 @@
       "modalities": {
         "endpoint_probe": {
           "can_prove_clean": false,
-          "confirm_criterion": "Score the canary on the series, never on the adjacent pair. ```python sigs = [row[\"sha256\"] for row in canarysamples] in-band only distinct = len(set(sigs)) trans = [i for i, (a, b) in enumerate(zip(sigs, sigs[1:])) if a != b]",
+          "confirm_criterion": "Score the canary on the series, never on the adjacent pair. ```python sigs = [row[\"sha256\"] for row in canary_samples] in-band only distinct = len(set(sigs)) trans = [i for i, (a, b) in enumerate(zip(sigs, sigs[1:])) if a != b]",
           "expected_duration": "under one minute",
           "implemented_checker": null,
           "limitations": "25 in-band samples on one prompt, one process, one node, one day. The set size of 2 is a property of this prompt on this lane and does not transfer: a different prompt has a different number of near-ties and may have one output or five. What transfers is the shape of the error, which is the pairwise comparison rule, and that is stack-independent. Related: trap 94 (temperature-0 reproducibility is architecture dependent) and trap 35 (the harness-level consequence). This entry is the monitoring-level consequence: the same nondeterminism, met by a detector rather than by a scorer.",
@@ -8079,7 +8079,7 @@
         },
         "log_scan": {
           "can_prove_clean": false,
-          "confirm_criterion": "Score the canary on the series, never on the adjacent pair. ```python sigs = [row[\"sha256\"] for row in canarysamples] in-band only distinct = len(set(sigs)) trans = [i for i, (a, b) in enumerate(zip(sigs, sigs[1:])) if a != b]",
+          "confirm_criterion": "Score the canary on the series, never on the adjacent pair. ```python sigs = [row[\"sha256\"] for row in canary_samples] in-band only distinct = len(set(sigs)) trans = [i for i, (a, b) in enumerate(zip(sigs, sigs[1:])) if a != b]",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Absence of a signature is not proof of safety.",
@@ -8093,7 +8093,7 @@
         },
         "static_config": {
           "can_prove_clean": false,
-          "confirm_criterion": "Score the canary on the series, never on the adjacent pair. ```python sigs = [row[\"sha256\"] for row in canarysamples] in-band only distinct = len(set(sigs)) trans = [i for i, (a, b) in enumerate(zip(sigs, sigs[1:])) if a != b]",
+          "confirm_criterion": "Score the canary on the series, never on the adjacent pair. ```python sigs = [row[\"sha256\"] for row in canary_samples] in-band only distinct = len(set(sigs)) trans = [i for i, (a, b) in enumerate(zip(sigs, sigs[1:])) if a != b]",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Static configuration does not prove the live process used it.",
@@ -8185,7 +8185,7 @@
       "id": "110",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Screening is two reads of /metrics, and it is cheap enough to run around every timed request: 1. Before each timed run, read the engine's running-request gauge (num_requests_running or your engine's equivalent) and do not start until it is zero. 2. After each timed run, read the request-finished counters. If any request other than yours finished inside the window, discard the run and repeat it. Count discards; if you are discarding often, the lane is not benchmarkable right now and the honest output is \"contended\", not a number. Our clean suite passed 12 of 12 windows under this screen. The earlier unscreened suite on the same lane and config is the 41 to 77 tok/s figure above, and it was nearly published as a checkpoint comparison.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -8336,7 +8336,7 @@
       "modalities": {
         "endpoint_probe": {
           "can_prove_clean": true,
-          "confirm_criterion": "Do not treat container status, unauthenticated 401, or bare /health alone as readiness. Prefer authenticated model list plus a bounded generation. Offline adjudicator: checks/endpoint_readiness_hierarchy_probe.py. Required readiness hierarchy: transport response; authentication interpretation; authenticated model-list response; expected served-model identity; minimal real generation; required capability probe. Machine-readable states: NORESPONSE, AUTHREQUIRED, AUTHFAILED, WRONGMODEL, MODELLISTOK, WRAPPERHEALTHONLY, GENERATIONFAILED, GENERATIONOK, CAPABILITYFAILED, CAPABILITYOK, INCONCLUSIVE.",
+          "confirm_criterion": "Do not treat container status, unauthenticated 401, or bare /health alone as readiness. Prefer authenticated model list plus a bounded generation. Offline adjudicator: checks/endpoint_readiness_hierarchy_probe.py. Required readiness hierarchy: transport response; authentication interpretation; authenticated model-list response; expected served-model identity; minimal real generation; required capability probe. Machine-readable states: NO_RESPONSE, AUTH_REQUIRED, AUTH_FAILED, WRONG_MODEL, MODEL_LIST_OK, WRAPPER_HEALTH_ONLY, GENERATION_FAILED, GENERATION_OK, CAPABILITY_FAILED, CAPABILITY_OK, INCONCLUSIVE.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
           "limitations": "",
@@ -8379,7 +8379,7 @@
         },
         "log_scan": {
           "can_prove_clean": false,
-          "confirm_criterion": "Do not treat container status, unauthenticated 401, or bare /health alone as readiness. Prefer authenticated model list plus a bounded generation. Offline adjudicator: checks/endpoint_readiness_hierarchy_probe.py. Required readiness hierarchy: transport response; authentication interpretation; authenticated model-list response; expected served-model identity; minimal real generation; required capability probe. Machine-readable states: NORESPONSE, AUTHREQUIRED, AUTHFAILED, WRONGMODEL, MODELLISTOK, WRAPPERHEALTHONLY, GENERATIONFAILED, GENERATIONOK, CAPABILITYFAILED, CAPABILITYOK, INCONCLUSIVE.",
+          "confirm_criterion": "Do not treat container status, unauthenticated 401, or bare /health alone as readiness. Prefer authenticated model list plus a bounded generation. Offline adjudicator: checks/endpoint_readiness_hierarchy_probe.py. Required readiness hierarchy: transport response; authentication interpretation; authenticated model-list response; expected served-model identity; minimal real generation; required capability probe. Machine-readable states: NO_RESPONSE, AUTH_REQUIRED, AUTH_FAILED, WRONG_MODEL, MODEL_LIST_OK, WRAPPER_HEALTH_ONLY, GENERATION_FAILED, GENERATION_OK, CAPABILITY_FAILED, CAPABILITY_OK, INCONCLUSIVE.",
           "expected_duration": "seconds",
           "implemented_checker": "minefield.log_inspector",
           "limitations": "Absence of a signature is not proof of safety.",
@@ -8393,7 +8393,7 @@
         },
         "static_config": {
           "can_prove_clean": false,
-          "confirm_criterion": "Do not treat container status, unauthenticated 401, or bare /health alone as readiness. Prefer authenticated model list plus a bounded generation. Offline adjudicator: checks/endpoint_readiness_hierarchy_probe.py. Required readiness hierarchy: transport response; authentication interpretation; authenticated model-list response; expected served-model identity; minimal real generation; required capability probe. Machine-readable states: NORESPONSE, AUTHREQUIRED, AUTHFAILED, WRONGMODEL, MODELLISTOK, WRAPPERHEALTHONLY, GENERATIONFAILED, GENERATIONOK, CAPABILITYFAILED, CAPABILITYOK, INCONCLUSIVE.",
+          "confirm_criterion": "Do not treat container status, unauthenticated 401, or bare /health alone as readiness. Prefer authenticated model list plus a bounded generation. Offline adjudicator: checks/endpoint_readiness_hierarchy_probe.py. Required readiness hierarchy: transport response; authentication interpretation; authenticated model-list response; expected served-model identity; minimal real generation; required capability probe. Machine-readable states: NO_RESPONSE, AUTH_REQUIRED, AUTH_FAILED, WRONG_MODEL, MODEL_LIST_OK, WRAPPER_HEALTH_ONLY, GENERATION_FAILED, GENERATION_OK, CAPABILITY_FAILED, CAPABILITY_OK, INCONCLUSIVE.",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Static configuration does not prove the live process used it.",
@@ -8562,7 +8562,7 @@
       "modalities": {
         "endpoint_probe": {
           "can_prove_clean": false,
-          "confirm_criterion": "Before writing \"OOM killed\": 1. Record the exit status and any allocator error strings separately. 2. Search kernel/journal/cgroup logs for OOM killer / memory.oom.group events in the same PID and time window. 3. If those are absent, leave OOM-killer as UNKNOWNUNADJUDICATED (or equivalent) and do not promote it to a confirmed cause. 4. Do not convert unresolved infrastructure death into a model-quality negative without an explicit policy. Evidence Packet / failure-cause discipline: keep docs/failure-cause-taxonomy.md and evaluation CLIENT_TIMEOUT / HARNESS_ERROR / UNKNOWN_UNADJUDICATED style separation; do not invent a cause to avoid UNKNOWN.",
+          "confirm_criterion": "Before writing \"OOM killed\": 1. Record the exit status and any allocator error strings separately. 2. Search kernel/journal/cgroup logs for OOM killer / memory.oom.group events in the same PID and time window. 3. If those are absent, leave OOM-killer as UNKNOWN_UNADJUDICATED (or equivalent) and do not promote it to a confirmed cause. 4. Do not convert unresolved infrastructure death into a model-quality negative without an explicit policy. Evidence Packet / failure-cause discipline: keep docs/failure-cause-taxonomy.md and evaluation CLIENT_TIMEOUT / HARNESS_ERROR / UNKNOWN_UNADJUDICATED style separation; do not invent a cause to avoid UNKNOWN.",
           "expected_duration": "under one minute",
           "implemented_checker": null,
           "limitations": "",
@@ -8603,7 +8603,7 @@
         },
         "log_scan": {
           "can_prove_clean": false,
-          "confirm_criterion": "Before writing \"OOM killed\": 1. Record the exit status and any allocator error strings separately. 2. Search kernel/journal/cgroup logs for OOM killer / memory.oom.group events in the same PID and time window. 3. If those are absent, leave OOM-killer as UNKNOWNUNADJUDICATED (or equivalent) and do not promote it to a confirmed cause. 4. Do not convert unresolved infrastructure death into a model-quality negative without an explicit policy. Evidence Packet / failure-cause discipline: keep docs/failure-cause-taxonomy.md and evaluation CLIENT_TIMEOUT / HARNESS_ERROR / UNKNOWN_UNADJUDICATED style separation; do not invent a cause to avoid UNKNOWN.",
+          "confirm_criterion": "Before writing \"OOM killed\": 1. Record the exit status and any allocator error strings separately. 2. Search kernel/journal/cgroup logs for OOM killer / memory.oom.group events in the same PID and time window. 3. If those are absent, leave OOM-killer as UNKNOWN_UNADJUDICATED (or equivalent) and do not promote it to a confirmed cause. 4. Do not convert unresolved infrastructure death into a model-quality negative without an explicit policy. Evidence Packet / failure-cause discipline: keep docs/failure-cause-taxonomy.md and evaluation CLIENT_TIMEOUT / HARNESS_ERROR / UNKNOWN_UNADJUDICATED style separation; do not invent a cause to avoid UNKNOWN.",
           "expected_duration": "seconds",
           "implemented_checker": "minefield.log_inspector",
           "limitations": "Absence of a signature is not proof of safety.",
@@ -8617,7 +8617,7 @@
         },
         "static_config": {
           "can_prove_clean": false,
-          "confirm_criterion": "Before writing \"OOM killed\": 1. Record the exit status and any allocator error strings separately. 2. Search kernel/journal/cgroup logs for OOM killer / memory.oom.group events in the same PID and time window. 3. If those are absent, leave OOM-killer as UNKNOWNUNADJUDICATED (or equivalent) and do not promote it to a confirmed cause. 4. Do not convert unresolved infrastructure death into a model-quality negative without an explicit policy. Evidence Packet / failure-cause discipline: keep docs/failure-cause-taxonomy.md and evaluation CLIENT_TIMEOUT / HARNESS_ERROR / UNKNOWN_UNADJUDICATED style separation; do not invent a cause to avoid UNKNOWN.",
+          "confirm_criterion": "Before writing \"OOM killed\": 1. Record the exit status and any allocator error strings separately. 2. Search kernel/journal/cgroup logs for OOM killer / memory.oom.group events in the same PID and time window. 3. If those are absent, leave OOM-killer as UNKNOWN_UNADJUDICATED (or equivalent) and do not promote it to a confirmed cause. 4. Do not convert unresolved infrastructure death into a model-quality negative without an explicit policy. Evidence Packet / failure-cause discipline: keep docs/failure-cause-taxonomy.md and evaluation CLIENT_TIMEOUT / HARNESS_ERROR / UNKNOWN_UNADJUDICATED style separation; do not invent a cause to avoid UNKNOWN.",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Static configuration does not prove the live process used it.",
@@ -8709,7 +8709,7 @@
       "id": "117",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Do not read the \"non-default args\" echo, which reports what you asked for. Read the resolved config, printed by Initializing a V1 LLM engine: 'fuse_gemm_comms': False after you passed true is the trap. Confirm which of the two reasons applies, straight from the shipped source: in table: False, or a model hidden_size below the printed floor, is the cause.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -9377,7 +9377,7 @@
       "id": "126",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Send the same small free-text prompt twice with every other request field frozen: once with thinking enabled and once with thinking:false. Compare completion tokens and inspect both content and the reasoning field. A failing lane shows near-equal token work while the off arm moves reasoning text into content with a dangling close tag. Then repeat the same pair under response_format: {\"type\": \"json_object\"}. If the structured arm becomes materially cheaper/clean while free text does not, the toggle is response-shape dependent rather than globally broken.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -9675,7 +9675,7 @@
       "id": "130",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Grep the startup log for \"Capturing CUDA graphs\" and the effective cudagraph_capture_sizes list. Compare the largest list entry against the value passed to the capture-size flag (or recompute it as the serve line does). If the flag value exceeds the last list entry, your largest decode shape is eager, and no later log line will tell you.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -10047,7 +10047,7 @@
       "id": "135",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Require evidence from completed work, not request admission alone. At minimum compare C1 vs C2 vs C4 and record: - batch wall (time to finished batch), - aggregate completed output tokens, - aggregate completed tok/s, - requests/sec, - per-request latency, - active sequences / running requests if the server exposes them, - queue wait if available, - scheduler / slot / lock state where inspectable. Strong serialization signature: - C doubles, - batch wall approaches ~2x, - aggregate throughput remains approximately flat, - active model execution does not materially increase. Optional discriminator: in a safe test build, instrument or temporarily remove the serialization gate and show throughput / execution concurrency change. Do not require private implementation knowledge for the basic check. Offline metadata helper (no endpoint contact): checks/concurrency_execution_proof_preflight.py.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -10271,7 +10271,7 @@
       "id": "138",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Run a matched structured-output A/B in which the only serve variable is the n-gram speculative configuration. Use temperature 0. Preserve the successful raw OpenAI response envelope, require transport and HTTP success before judging model output, then extract and strictly parse the assistant content string: Keep $raw when the final parse fails so the emitted content can be inspected without conflating a transport error, HTTP error, or malformed OpenAI envelope with malformed model content. For attribution, compare malformed content strings token-by-token across the n-gram-on and n-gram-off arms. A repeated ordinary token/key adjacent to an earlier occurrence is the reported signature. A random parse failure, transport error, wrong served model, tool-parser mismatch, or special-token corruption is not enough to call this mechanism.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -11015,7 +11015,7 @@
       "id": "148",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Render the checkpoint template locally with the served tokenizer, compare verbatim and ensure_ascii=True tool serialization counts, then compare both with each engine's reported prompt tokens. Include an ASCII-only control.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -11389,7 +11389,7 @@
       "id": "153",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Assert the processor's start/end/newline IDs against the served tokenizer before relying on it, then run a bounded-thinking behavioral witness on both fresh and preserved multi-turn/tool histories.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -11539,7 +11539,7 @@
       "id": "155",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Record cached_tokens per next turn. If it remains a constant equal to the shared system prefix instead of tracking the previous conversation length, inspect slot residency/victim selection rather than model speed.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -11615,7 +11615,7 @@
       "id": "156",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Retokenize returned reasoning+content with the served tokenizer and compare against reported completion tokens. A length stop with a reported count far below the explicit cap is a strong signature.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -11691,7 +11691,7 @@
       "id": "157",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Benchmark matched speculation-on/off arms at the production concurrency, record batch wall/completed-work throughput and per-stream rates, and preserve the startup line showing whether async scheduling was disabled.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -11767,7 +11767,7 @@
       "id": "158",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Inspect both parsed reasoning text and raw/reported reasoning-token count across single-turn, ordinary multi-turn and post-tool-turn cases. Treat exactly an empty marker pair differently from substantive reasoning.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -12065,7 +12065,7 @@
       "id": "162",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Five requests, no benchmark needed. Replace HOST:PORT and the served model name with your own. ```python import json, urllib.request BASE, MODEL = \"http://HOST:PORT\", \"MiniCPM-V-4.7-35B-A3B-AWQ\" Q = (\"Which planet in our solar system is the largest?\\n\" \"A. Mars\\nB. Jupiter\\nC. Venus\\nD. Mercury\\nAnswer with only the letter.\") MSGS = [{\"role\": \"user\", \"content\": Q}] def post(path, body): req = urllib.request.Request(BASE + path, json.dumps(body).encode(), {\"Content-Type\": \"application/json\"}) return json.load(urllib.request.urlopen(req, timeout=120))",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -12141,7 +12141,7 @@
       "id": "163",
       "modalities": {
         "endpoint_probe": {
-          "can_prove_clean": true,
+          "can_prove_clean": false,
           "confirm_criterion": "Compare the module names that auto_map references against the files the repository actually contains, for the quantized repo and its base. Standard library only: Recorded 2026-10-13: | Repository | Modules referenced by auto_map | Present in the repository | |---|---|---| | AWQ, ea491d0 | processing_minicpmv4_7.py, image_processing_minicpmv4_7.py, video_processing_minicpmv4_7.py | none of the three | | base, 17e6511 | none | not applicable | The trap is present whenever a referenced module is missing. Run the same check on any quantized, abliterated or otherwise re-uploaded sibling before you serve it, against the base revision your engine's model support targets.",
           "expected_duration": "under one minute",
           "implemented_checker": "doctor/minefield_doctor.py",
@@ -12292,7 +12292,7 @@
       "modalities": {
         "endpoint_probe": {
           "can_prove_clean": false,
-          "confirm_criterion": "Run the same short reasoning questions inside your agent's real system prompt and tool list, thinking off and on, at least three times each, and grade the final number, not the prose. With a plain endpoint the smallest version is: ```bash Q='A meeting starts at 10:50 and runs 2 h 25 min, then a 35 min break. When does the break end? Reply HH:MM only.' for t in false true; do for i in 1 2 3; do jq -n --rawfile sys youragentsystemprompt.txt --arg q \"$Q\" --arg m \"$MODEL\" --argjson t \"$t\" \\ '{model:$m, maxtokens:2000, messages:[{role:\"system\",content:$sys},{role:\"user\",content:$q}], chattemplatekwargs:{enablethinking:$t}}' \\ | curl -s \"$BASE/chat/completions\" -H 'Content-Type: application/json' -d @- \\ | jq -r --arg t \"$t\" '\"thinking=\\($t) \" + (.choices[0].message.content // \"\")' done; done",
+          "confirm_criterion": "Run the same short reasoning questions inside your agent's real system prompt and tool list, thinking off and on, at least three times each, and grade the final number, not the prose. With a plain endpoint the smallest version is: ```bash Q='A meeting starts at 10:50 and runs 2 h 25 min, then a 35 min break. When does the break end? Reply HH:MM only.' for t in false true; do for i in 1 2 3; do jq -n --rawfile sys your_agent_system_prompt.txt --arg q \"$Q\" --arg m \"$MODEL\" --argjson t \"$t\" \\ '{model:$m, max_tokens:2000, messages:[{role:\"system\",content:$sys},{role:\"user\",content:$q}], chat_template_kwargs:{enable_thinking:$t}}' \\ | curl -s \"$BASE/chat/completions\" -H 'Content-Type: application/json' -d @- \\ | jq -r --arg t \"$t\" '\"thinking=\\($t) \" + (.choices[0].message.content // \"\")' done; done",
           "expected_duration": "under one minute",
           "implemented_checker": null,
           "limitations": "",
@@ -12333,7 +12333,7 @@
         },
         "log_scan": {
           "can_prove_clean": false,
-          "confirm_criterion": "Run the same short reasoning questions inside your agent's real system prompt and tool list, thinking off and on, at least three times each, and grade the final number, not the prose. With a plain endpoint the smallest version is: ```bash Q='A meeting starts at 10:50 and runs 2 h 25 min, then a 35 min break. When does the break end? Reply HH:MM only.' for t in false true; do for i in 1 2 3; do jq -n --rawfile sys youragentsystemprompt.txt --arg q \"$Q\" --arg m \"$MODEL\" --argjson t \"$t\" \\ '{model:$m, maxtokens:2000, messages:[{role:\"system\",content:$sys},{role:\"user\",content:$q}], chattemplatekwargs:{enablethinking:$t}}' \\ | curl -s \"$BASE/chat/completions\" -H 'Content-Type: application/json' -d @- \\ | jq -r --arg t \"$t\" '\"thinking=\\($t) \" + (.choices[0].message.content // \"\")' done; done",
+          "confirm_criterion": "Run the same short reasoning questions inside your agent's real system prompt and tool list, thinking off and on, at least three times each, and grade the final number, not the prose. With a plain endpoint the smallest version is: ```bash Q='A meeting starts at 10:50 and runs 2 h 25 min, then a 35 min break. When does the break end? Reply HH:MM only.' for t in false true; do for i in 1 2 3; do jq -n --rawfile sys your_agent_system_prompt.txt --arg q \"$Q\" --arg m \"$MODEL\" --argjson t \"$t\" \\ '{model:$m, max_tokens:2000, messages:[{role:\"system\",content:$sys},{role:\"user\",content:$q}], chat_template_kwargs:{enable_thinking:$t}}' \\ | curl -s \"$BASE/chat/completions\" -H 'Content-Type: application/json' -d @- \\ | jq -r --arg t \"$t\" '\"thinking=\\($t) \" + (.choices[0].message.content // \"\")' done; done",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Absence of a signature is not proof of safety.",
@@ -12347,7 +12347,7 @@
         },
         "static_config": {
           "can_prove_clean": false,
-          "confirm_criterion": "Run the same short reasoning questions inside your agent's real system prompt and tool list, thinking off and on, at least three times each, and grade the final number, not the prose. With a plain endpoint the smallest version is: ```bash Q='A meeting starts at 10:50 and runs 2 h 25 min, then a 35 min break. When does the break end? Reply HH:MM only.' for t in false true; do for i in 1 2 3; do jq -n --rawfile sys youragentsystemprompt.txt --arg q \"$Q\" --arg m \"$MODEL\" --argjson t \"$t\" \\ '{model:$m, maxtokens:2000, messages:[{role:\"system\",content:$sys},{role:\"user\",content:$q}], chattemplatekwargs:{enablethinking:$t}}' \\ | curl -s \"$BASE/chat/completions\" -H 'Content-Type: application/json' -d @- \\ | jq -r --arg t \"$t\" '\"thinking=\\($t) \" + (.choices[0].message.content // \"\")' done; done",
+          "confirm_criterion": "Run the same short reasoning questions inside your agent's real system prompt and tool list, thinking off and on, at least three times each, and grade the final number, not the prose. With a plain endpoint the smallest version is: ```bash Q='A meeting starts at 10:50 and runs 2 h 25 min, then a 35 min break. When does the break end? Reply HH:MM only.' for t in false true; do for i in 1 2 3; do jq -n --rawfile sys your_agent_system_prompt.txt --arg q \"$Q\" --arg m \"$MODEL\" --argjson t \"$t\" \\ '{model:$m, max_tokens:2000, messages:[{role:\"system\",content:$sys},{role:\"user\",content:$q}], chat_template_kwargs:{enable_thinking:$t}}' \\ | curl -s \"$BASE/chat/completions\" -H 'Content-Type: application/json' -d @- \\ | jq -r --arg t \"$t\" '\"thinking=\\($t) \" + (.choices[0].message.content // \"\")' done; done",
           "expected_duration": "seconds",
           "implemented_checker": null,
           "limitations": "Static configuration does not prove the live process used it.",

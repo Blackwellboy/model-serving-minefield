@@ -357,5 +357,54 @@ class EmptyAllowlistDeniesAll(unittest.TestCase):
             self.assertIsNone(load_template(cfg)["source"])
 
 
+class RegistryCompilerFixes(unittest.TestCase):
+    """3.1 and 3.3: compiled registry fields match the sources."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = {e["id"]: e for e in REGISTRY["entries"]}
+
+    def test_doctor_coverage_source_exists(self):
+        for entry in self.entries.values():
+            source = entry["doctor_coverage"]["source"]
+            if source is not None:
+                self.assertTrue((ROOT / source).is_file(), source)
+
+    def test_wrapped_status_is_not_truncated(self):
+        self.assertIn("did NOT reproduce", self.entries["06"]["status"])
+
+    def test_identifier_underscores_survive(self):
+        self.assertIn("mlx_lm", self.entries["12"]["affected_stacks"])
+        self.assertIn("reasoning_content",
+                      json.dumps(self.entries["01"]["affected_models"]))
+
+    def test_never_clean_traps_cannot_prove_clean(self):
+        from minefield.coverage import build_coverage
+        traps = {t["id"]: t for t in build_coverage(REGISTRY)["traps"]}
+        for trap_id in ("10", "22", "65", "156", "158", "163"):
+            with self.subTest(trap=trap_id):
+                self.assertTrue(self.entries[trap_id]["doctor_coverage"]["implemented"])
+                self.assertFalse(
+                    traps[trap_id]["modalities"]["endpoint_probe"]["can_prove_clean"])
+        self.assertTrue(traps["01"]["modalities"]["endpoint_probe"]["can_prove_clean"])
+
+
+class GeneratedBundleFixes(unittest.TestCase):
+    """3.2: Core is the twelve; SHA256SUMS paths are uniform."""
+
+    def test_core_ids_are_the_core_table(self):
+        from minefield.generator import _core_ids
+        ids = _core_ids(ROOT)
+        self.assertEqual(len(ids), 12)
+        self.assertNotIn("09", ids)
+        self.assertNotIn("78", ids)
+
+    def test_sha256sums_paths_are_repo_relative(self):
+        lines = (ROOT / "dist" / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
+        for line in lines:
+            path = line.split("  ", 1)[1]
+            self.assertTrue((ROOT / path).is_file(), path)
+
+
 if __name__ == "__main__":
     unittest.main()
