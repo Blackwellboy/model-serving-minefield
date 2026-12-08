@@ -406,7 +406,14 @@ def main(argv: list[str] | None = None) -> int:
         _emit(value if args.json else "\n".join(f"{k}: {v}" for k, v in value.items()),
               as_json=args.json)
     elif args.command == "agent-bundle":
-        _emit(verify() if args.verify else build())
+        if args.verify:
+            try:
+                _emit(verify())
+            except RuntimeError as exc:
+                print(f"agent-bundle --verify: {exc}", file=sys.stderr)
+                return 1
+        else:
+            _emit(build())
     elif args.command == "bundle":
         bundle_plan = plan(configs=args.config, logs=args.log, doctor_report=args.doctor_report)
         if args.no_write:

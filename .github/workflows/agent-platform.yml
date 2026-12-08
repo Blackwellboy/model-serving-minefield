@@ -28,10 +28,13 @@ jobs:
           python -m unittest discover -s community/tests -t .
       - name: verify generated artefacts
         run: |
-          python -m minefield agent-bundle
+          # --verify rebuilds and fails on any stale, new or missing artefact.
+          # Building first would refresh the tree and hide exactly that.
           python -m minefield agent-bundle --verify
           python community/generate_impact.py --check
           git diff --exit-code -- dist minefield/data registry/diagnostic_coverage.json registry/guided_experiments.json web/registry-data.js skills/model-serving-minefield/references/agent-bundle.md
+          untracked=$(git status --porcelain --untracked-files=all -- dist minefield/data registry web skills)
+          if [ -n "$untracked" ]; then echo "untracked generated files:"; echo "$untracked"; exit 1; fi
       - name: preserve failed verification worktree
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
