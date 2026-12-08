@@ -264,7 +264,7 @@ dist/model-serving-minefield-agent-pack.zip:42916: reviewed public vendor/image 
 dist/model-serving-minefield-agent-pack.zip:42974: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
 dist/model-serving-minefield-agent-pack.zip:43000: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
 dist/model-serving-minefield-agent-pack.zip:45592: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
-dist/model-serving-minefield-agent-pack.zip:68708: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
+dist/model-serving-minefield-agent-pack.zip:68761: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
 dist/MINEFIELD_AGENT_BUNDLE.md:1990: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
 dist/MINEFIELD_REGISTRY.json:9122: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.
 dist/MINEFIELD_REGISTRY.json:9180: reviewed public vendor/image string and generated mirror payload (dspark-vllm-gx10 / GX10-class); not private fleet identity.

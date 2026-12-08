@@ -41,7 +41,9 @@ pipx install msmf
 minefield streaming shows blank replies --stack vllm
 ```
 
-(From a clone instead: `python -m pip install .`)
+(`msmf` is a short alias that installs `model-serving-minefield`;
+`pipx install model-serving-minefield` is the same thing. From a clone instead:
+`python -m pip install .`)
 
 Not sure where to start? Run `minefield` on its own for a numbered menu of
 everything it can do. Each option says what it touches (nothing, files you
@@ -116,8 +118,17 @@ minefield quick --base-url http://HOST:PORT/v1 --json doctor.json
 ```
 
 **Hermes user:** install the [`hermes-minefield`](https://github.com/Blackwellboy/hermes-minefield)
-plugin and type `/minefield` for the menu; the skill and MCP server also work.
-See [Hermes setup](docs/HERMES_SETUP.md).
+plugin and type `/minefield` for the menu:
+
+```bash
+hermes plugins install Blackwellboy/hermes-minefield --ref <release-sha> --enable
+```
+
+Hermes installs this package (`model-serving-minefield>=0.2.1,<0.3`) as the
+plugin's dependency. `<release-sha>` is the full commit of a tagged
+`hermes-minefield` release. In Hermes's modern TUI and desktop app, plugin slash
+commands are refused (shared gateway): use `hermes minefield ...` in a terminal
+or the MCP server there. See [Hermes setup](docs/HERMES_SETUP.md).
 
 **MCP user:** run `minefield-mcp` over stdio. It exposes search,
 report-interpretation, reproduction-plan, explicit-file inspection and a
@@ -428,8 +439,9 @@ python3 minefield_doctor.py --base-url http://localhost:8000/v1
 ```
 
 Read-only and bounded: GET probes plus at most 48 small temperature-0
-completions, nothing sent anywhere but your endpoint. Add
-`--hf-repo org/name` for the checkpoint-config checks, and
+completions, nothing sent anywhere but your endpoint (and, only with
+`--hf-repo`, huggingface.co; see [privacy and safety](docs/PRIVACY_AND_SAFETY.md)).
+Add `--hf-repo org/name` for the checkpoint-config checks, and
 `--hf-revision <tag or commit>` if you serve a pinned revision rather than
 whatever `main` holds today.
 
