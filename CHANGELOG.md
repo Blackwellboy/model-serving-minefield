@@ -6,6 +6,10 @@ CLI/MCP surface or the docs adds an entry at the top of this file, under a
 pull request that changes those paths without touching this file; label it
 `no-changelog` for a change nobody would look for here (typo, CI-only).
 
+## 2026-12-09 - HANDOFF.md for a maintainer's agent taking over
+
+- Adds `HANDOFF.md`: open PRs and merge order (#243, then #244), the owner's release steps (PyPI 0.2.3, then hermes-minefield v0.2.1 and the Hermes catalog PR) and the rules. README links it. Docs only; registry count and Doctor coverage unchanged.
+
 ## 2026-11-22 - secret scan on new commits, ignore rules for weights and secrets
 
 - CI gains a `secret-scan` job: gitleaks (checksum-pinned binary, values redacted) scans only the commits in each push or pull request. `.gitleaks.toml` allowlists known fake-credential fixtures.

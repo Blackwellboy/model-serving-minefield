@@ -1,5 +1,8 @@
 # Model Serving Minefield
 
+> **Taking over this project?** See [HANDOFF.md](https://github.com/Blackwellboy/model-serving-minefield/blob/main/HANDOFF.md) ("Handoff for Aaron's agent").
+
+
 ## Evidence staging privacy
 
 This public repository contains the canonical published registry and public-safe governance. Raw candidate research, unpublished source harvests, unresolved private evidence, and editorial drafts are staged privately and are **not** stored in this repository. Promotion into this repo is deliberate and sanitized.
