@@ -1,6 +1,6 @@
 # Model Serving Minefield
 
-> **Taking over this project?** See [HANDOFF.md](HANDOFF.md) ("Handoff for Aaron's agent").
+> **Taking over this project?** See [HANDOFF.md](https://github.com/Blackwellboy/model-serving-minefield/blob/main/HANDOFF.md) ("Handoff for Aaron's agent").
 
 
 ## Evidence staging privacy
