@@ -65,6 +65,23 @@ parallel 2 on two DGX Spark (GB10) nodes, chat completions with the field
 tested: other models, other reasoning parsers, stock vLLM builds, or the
 `max_tokens`-relative variants of a thinking cap.
 
+**A second shape, reported by @scottleimroth**
+([#228](https://github.com/Blackwellboy/model-serving-minefield/issues/228);
+contributor-measured, not reproduced here). With
+`response_format: {"type": "json_object"}` the cut can look like success:
+`finish_reason: "stop"` and valid JSON that is missing required fields.
+
+| Item | `completion_tokens` | `finish_reason` | All required fields present |
+|---|---|---|---|
+| 1 | 6,045 | `stop` | no |
+| 2 | 7,744 | `stop` | no |
+
+This was vLLM 0.26.0 with `RedHatAI/Qwen3.5-122B-A10B-NVFP4`, the `qwen3` parser
+and a 6,000-token budget. Without the budget, 26 of 30 tasks finished completely
+and 4 reached the 16,000-token limit. A short test passed with the budget because
+its reasoning never reached the cap, so it could not validate the budget. Check
+every reply for its required fields.
+
 **The check.** Send one request whose reasoning will exceed the cap and one
 control, with a small `max_tokens` so the failure is cheap:
 
@@ -87,4 +104,4 @@ every request rather than trusting the 200.
 
 **Found.** 2026-10-15, tuning reasoning settings for an agent harness.
 
-**Attribution.** Blackwellboy.
+**Attribution.** Blackwellboy. Second shape by @scottleimroth, issue #228.

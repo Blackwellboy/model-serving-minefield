@@ -1830,6 +1830,46 @@
    "trap": "168",
    "split": "holdout",
    "query": "after taking every tensor parallel group down with one command the next up fails because a gpu lock is still held"
+  },
+  {
+   "trap": "169",
+   "split": "tune",
+   "query": "vllm loaded the weights fine then free ram fell by 30 gigabytes during warm-up and my memory guard killed it"
+  },
+  {
+   "trap": "169",
+   "split": "holdout",
+   "query": "host memory keeps dropping while flashinfer autotune profiles kernels before the server is ready"
+  },
+  {
+   "trap": "170",
+   "split": "tune",
+   "query": "sglang gives a different completion every time at temperature 0 with a fixed seed even with one request at a time"
+  },
+  {
+   "trap": "170",
+   "split": "holdout",
+   "query": "greedy replay of long outputs from a hybrid mamba model on sglang never matches the previous run"
+  },
+  {
+   "trap": "171",
+   "split": "tune",
+   "query": "container will not start when I bind mount chat_template.jinja on top of a read-only model directory"
+  },
+  {
+   "trap": "171",
+   "split": "holdout",
+   "query": "docker mount of one template file inside the ro model folder works for one checkpoint and fails for another"
+  },
+  {
+   "trap": "172",
+   "split": "tune",
+   "query": "best of n sampling returns the same reply every time at temperature 0.6 when I do not send a seed"
+  },
+  {
+   "trap": "172",
+   "split": "holdout",
+   "query": "self consistency voting is useless because all draws for the same prompt are byte identical on tensorfold"
   }
  ],
  "negatives": {

@@ -6,6 +6,15 @@ CLI/MCP surface or the docs adds an entry at the top of this file, under a
 pull request that changes those paths without touching this file; label it
 `no-changelog` for a change nobody would look for here (typo, CI-only).
 
+## 2026-12-25 - traps 169 to 172 and four additions, all reported by @scottleimroth
+
+- Added [169](traps/memory/169-flashinfer-autotune-warmup-host-memory.md): vLLM's FlashInfer autotuning at warm-up took about 32 GiB of host memory on a unified-memory box after the weights had loaded (#219).
+- Added [170](traps/runtime/170-sglang-hybrid-temp0-not-repeatable.md): five identical temperature-0 requests to SGLang v0.5.20 on a hybrid Mamba model gave five completions; cause not known (#222).
+- Added [171](traps/runtime/171-single-file-bind-into-read-only-bind.md): mounting a single file into a read-only model folder needs that file to exist there already (#225).
+- Added [172](traps/evaluation/172-omitted-seed-keyed-to-prompt.md): TensorFold ties an omitted seed to the prompt, so repeated samples are the same sample (#227). The seed rule was read in source here.
+- Trap 47 gains a second route to zero prefix reuse (#221), trap 91 gains repeat-run spread on a scored suite (#229), trap 164 gains the `finish_reason: "stop"` shape (#228), and [Agentic research integrity](playbooks/agentic-research-integrity.md) gains a hash verifier that deleted good files (#220).
+- All eight are **contributor-measured, conditions as reported**, and none of the runs was reproduced here. Registry 168 to 172. Doctor coverage unchanged at 70; no new entry has a Doctor check.
+
 ## 2026-12-25 - open trap queue: issues 246 to 251 preregistered
 
 - `registry/OPEN_TRAP_ISSUES.md` gains queue entries Q246 to Q251 for the six open `[trap]` issues that were missing, each with an issue link and **CONFIRM**, **REFUTE** and **Boundary** criteria drawn from the issue's own text and a source check.

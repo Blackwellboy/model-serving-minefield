@@ -61,6 +61,26 @@ Measured on the same model, same box, prefill = 4,030-token prompt to 5-token re
 The prefill advantage largely evaporates under real agent traffic where the caching engine hits
 97 to 100%. Neither column is "the faster engine."
 
+**A second route to the same state, reported by @scottleimroth**
+([#221](https://github.com/Blackwellboy/model-serving-minefield/issues/221);
+contributor-measured, not reproduced here). NVIDIA's model card recipe for
+`nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB` on vLLM
+`0.32.0rc1.dev100+g77154ca61` logs that prefix caching is on, yet a repeated
+prompt reuses 0 tokens.
+
+| Arm | Cached tokens over a 720-token probe |
+|---|---|
+| Card recipe with its DFlash drafter | 0 |
+| Three prefix flags added, no drafter | 640 |
+| Three prefix flags added, with the drafter | 0 |
+
+The flags are `--block-size 64 --prefix-match-unit 16
+--enable-mamba-shared-prefix-checkpoint`. The card recipe without the drafter also
+showed 0 cached tokens on a repeated request. The drafter decoded faster (85.1
+against 29.0 tok/s), so its cost only shows on repeated long prompts. So trust
+the cached-token count, not the startup log line. One model, one build, one box;
+whether the drafter's lack of reuse is intended is not known.
+
 **Correction worth copying.** Our first writeup claimed the vLLM side capped at 32K context. That
 was
 **our own** conservative `--max-model-len`, set during an unrelated OOM fight and never re-probed , 
@@ -70,6 +90,6 @@ the engine.
 
 **Found.** 2026-07-11.
 
-**Attribution.** TheTom.
+**Attribution.** TheTom. Second route by @scottleimroth, issue #221.
 
 **Check script.** [`checks/cache_hit_probe.py`](../../checks/cache_hit_probe.py) declares the negative and empty-set controls required by [the check contract](../../checks/README.md), so it is able to report a problem. The inline assertion above remains the check; the script is a convenience wrapper for it.

@@ -103,6 +103,24 @@ result above is not architecture-independent: it holds on `sm_120` and does
 [trap 94](94-temp0-reproducibility-is-architecture-dependent.md). Reproducing
 this on an Ampere card at 444 or more tokens will return a null.
 
+**On a scored suite, reported by @scottleimroth**
+([#229](https://github.com/Blackwellboy/model-serving-minefield/issues/229);
+contributor-measured, scores not reproduced here). Identical temperature-0 runs of
+a 152-row agent suite on vLLM 0.28.0, 8 requests in flight, one GB10, using two
+fine-tunes of a Qwen3.8-27B-family hybrid:
+
+| Weights | Scores of 152 | Rows that flip between two runs |
+|---|---|---|
+| Seed A, NVFP4 | 130, 126, 131 | 9 to 11 |
+| Seed A, NVFP4, DFlash2 drafter | 130, 134, 130 | 8 to 12 |
+| Seed B, NVFP4 | 134, 128, 133 | 7 to 10 |
+| Seed A, BF16 | 133, 136, 136 | 0 to 3 |
+| Seed B, BF16 | 138, 136, 136 | 2 to 6 |
+
+Average at least 3 runs per side before calling a gap of a few rows real.
+`VLLM_BATCH_INVARIANT=1` is not a way out for this model: vLLM 0.28.0 refuses to
+start with attention backends that do not support it (source read here).
+
 **Related.** [Trap 92](92-prompt-cache-is-a-second-divergence-source.md) is the
 other divergence source and must be switched off before this one can be
 characterised. [Trap 88](88-cache-prompt-false-does-isolate-here.md) is why

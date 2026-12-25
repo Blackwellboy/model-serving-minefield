@@ -165,3 +165,18 @@ For a model-run audit:
   pad the count;
 - check any number a checker supplies against the code's own constants;
 - report the yield with the count checked, not the count found.
+
+### A verifier that deleted good files: check the expected hash before you compare
+
+Reported by @scottleimroth
+([#220](https://github.com/Blackwellboy/model-serving-minefield/issues/220);
+contributor-measured, not reproduced here). Without a token, the Hugging Face tree
+API lists a gated repo's files with 64 asterisks in place of each `lfs.oid`
+(observed 16 October 2026). A download script compared real hashes with that
+string, failed all 10 correct files and deleted them. With the token, 42 of 42
+files verified.
+
+- Fetch the file list with the token, and check that every expected hash matches
+  `^[0-9a-f]{40}$|^[0-9a-f]{64}$` before comparing anything.
+- Never let a verifier delete on a mismatch. Move the file aside and report it.
+- If two files report the same wrong hash, check the expected side first.
