@@ -6,6 +6,10 @@ CLI/MCP surface or the docs adds an entry at the top of this file, under a
 pull request that changes those paths without touching this file; label it
 `no-changelog` for a change nobody would look for here (typo, CI-only).
 
+## 2026-12-25 - offline results check accepts UTF-8 files that start with a byte-order mark
+
+- `minefield` read JSON and JSONL results files as plain UTF-8 and rejected valid files that start with a byte-order mark. They now give the same report as files without one. Contributed by Jeff Walsh (@jeffwalsh728-tech) in #238, with a test for both formats. Registry count and Doctor coverage are unchanged.
+
 ## 2026-11-22 - secret scan on new commits, ignore rules for weights and secrets
 
 - CI gains a `secret-scan` job: gitleaks (checksum-pinned binary, values redacted) scans only the commits in each push or pull request. `.gitleaks.toml` allowlists known fake-credential fixtures.
