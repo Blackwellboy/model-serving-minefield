@@ -6,11 +6,11 @@
       "any_automated_check": 131,
       "counts_overlap": true,
       "endpoint_checks_implemented": 70,
-      "guided_experiments_specified": 168,
-      "human_review_possible": 168,
+      "guided_experiments_specified": 172,
+      "human_review_possible": 172,
       "log_checks_implemented": 31,
       "static_checks_implemented": 78,
-      "total_canonical_traps": 168
+      "total_canonical_traps": 172
     },
     "traps": [
       {
@@ -6777,7 +6777,7 @@
             "confirm_criterion": "Send N identical requests at concurrency 2 with a prompt of at least a few hundred tokens, temperature: 0, a fixed seed, and cache_prompt: false, then hash the completions: ```bash",
             "expected_duration": "under one minute",
             "implemented_checker": "doctor/minefield_doctor.py",
-            "limitations": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
+            "limitations": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. On a scored suite, reported by @scottleimroth (229; contributor-measured, scores not reproduced here). Identical temperature-0 runs of a 152-row agent suite on vLLM 0.28.0, 8 requests in flight, one GB10, using two fine-tunes of a Qwen3.8-27B-family hybrid: | Weights | Scores of 152 | Rows that flip between two runs | |---|---|---| | Seed A, NVFP4 | 130, 126, 131 | 9 to 11 | | Seed A, NVFP4, DFlash2 drafter | 130, 134, 130 | 8 to 12 | | Seed B, NVFP4 | 134, 128, 133 | 7 to 10 | | Seed A, BF16 | 133, 136, 136 | 0 to 3 | | Seed B, BF16 | 138, 136, 136 | 2 to 6 | Average at least 3 runs per side before calling a gap of a few rows real. VLLM_BATCH_INVARIANT=1 is not a way out for this model: vLLM 0.28.0 refuses to start with attention backends that do not support it (source read here). Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
             "possible_match_only": false,
             "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
             "required_inputs": [
@@ -6791,7 +6791,7 @@
             "confirm_criterion": "The failure signature described by trap 91 appears under matching conditions.",
             "expected_duration": "5-30 minutes unless the entry names a soak",
             "implemented_checker": null,
-            "limitations": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
+            "limitations": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. On a scored suite, reported by @scottleimroth (229; contributor-measured, scores not reproduced here). Identical temperature-0 runs of a 152-row agent suite on vLLM 0.28.0, 8 requests in flight, one GB10, using two fine-tunes of a Qwen3.8-27B-family hybrid: | Weights | Scores of 152 | Rows that flip between two runs | |---|---|---| | Seed A, NVFP4 | 130, 126, 131 | 9 to 11 | | Seed A, NVFP4, DFlash2 drafter | 130, 134, 130 | 8 to 12 | | Seed B, NVFP4 | 134, 128, 133 | 7 to 10 | | Seed A, BF16 | 133, 136, 136 | 0 to 3 | | Seed B, BF16 | 138, 136, 136 | 2 to 6 | Average at least 3 runs per side before calling a gap of a few rows real. VLLM_BATCH_INVARIANT=1 is not a way out for this model: vLLM 0.28.0 refuses to start with attention backends that do not support it (source read here). Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
             "possible_match_only": true,
             "refute_criterion": "The paired control and test contradict the published failure signature.",
             "required_inputs": [
@@ -12584,6 +12584,302 @@
             "state": "possible"
           }
         }
+      },
+      {
+        "id": "169",
+        "modalities": {
+          "endpoint_probe": {
+            "can_prove_clean": false,
+            "confirm_criterion": "Log free memory once a second from launch until the first answer, and line it up with the autotuner lines in the engine log: You are bitten if memory falls sharply after \"Model loading took\" while the autotuner is profiling, and does not fall with autotuning off.",
+            "expected_duration": "under one minute",
+            "implemented_checker": null,
+            "limitations": "",
+            "possible_match_only": true,
+            "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
+            "required_inputs": [],
+            "safety_level": "bounded read-only requests",
+            "state": "not_yet_designed"
+          },
+          "guided_experiment": {
+            "can_prove_clean": false,
+            "confirm_criterion": "The failure signature described by trap 169 appears under matching conditions.",
+            "expected_duration": "5-30 minutes unless the entry names a soak",
+            "implemented_checker": null,
+            "limitations": "",
+            "possible_match_only": true,
+            "refute_criterion": "The paired control and test contradict the published failure signature.",
+            "required_inputs": [
+              "A disposable or explicitly authorised test surface",
+              "Raw output capture"
+            ],
+            "safety_level": "unreviewed published procedure; a human must assess impact before running",
+            "state": "specified"
+          },
+          "human_review": {
+            "can_prove_clean": false,
+            "confirm_criterion": "A reviewer verifies the trap's exact conditions and criterion.",
+            "expected_duration": "variable",
+            "implemented_checker": null,
+            "limitations": "Human review retains the published evidence status.",
+            "possible_match_only": true,
+            "refute_criterion": "A reviewer verifies a condition mismatch or contrary control.",
+            "required_inputs": [
+              "Exact stack, model, versions, and preserved evidence"
+            ],
+            "safety_level": "read-only comparison",
+            "state": "possible"
+          },
+          "log_scan": {
+            "can_prove_clean": false,
+            "confirm_criterion": "Log free memory once a second from launch until the first answer, and line it up with the autotuner lines in the engine log: You are bitten if memory falls sharply after \"Model loading took\" while the autotuner is profiling, and does not fall with autotuning off.",
+            "expected_duration": "seconds",
+            "implemented_checker": null,
+            "limitations": "Absence of a signature is not proof of safety.",
+            "possible_match_only": true,
+            "refute_criterion": "Show a later recovery or a contradictory control.",
+            "required_inputs": [
+              "Explicitly supplied bounded log files"
+            ],
+            "safety_level": "read-only",
+            "state": "possible"
+          },
+          "static_config": {
+            "can_prove_clean": false,
+            "confirm_criterion": "Log free memory once a second from launch until the first answer, and line it up with the autotuner lines in the engine log: You are bitten if memory falls sharply after \"Model loading took\" while the autotuner is profiling, and does not fall with autotuning off.",
+            "expected_duration": "seconds",
+            "implemented_checker": null,
+            "limitations": "Static configuration does not prove the live process used it.",
+            "possible_match_only": true,
+            "refute_criterion": "Compare with the effective runtime configuration.",
+            "required_inputs": [
+              "Explicitly supplied files: configs, launch scripts, model folder, chat template or eval results"
+            ],
+            "safety_level": "read-only",
+            "state": "possible"
+          }
+        }
+      },
+      {
+        "id": "170",
+        "modalities": {
+          "endpoint_probe": {
+            "can_prove_clean": false,
+            "confirm_criterion": "Send one prompt that produces at least 200 tokens five times, one request at a time, at temperature 0 with a fixed seed, and hash each completion. More than one hash means exact replay cannot be used on this server.",
+            "expected_duration": "under one minute",
+            "implemented_checker": null,
+            "limitations": "",
+            "possible_match_only": true,
+            "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
+            "required_inputs": [],
+            "safety_level": "bounded read-only requests",
+            "state": "not_yet_designed"
+          },
+          "guided_experiment": {
+            "can_prove_clean": false,
+            "confirm_criterion": "The failure signature described by trap 170 appears under matching conditions.",
+            "expected_duration": "5-30 minutes unless the entry names a soak",
+            "implemented_checker": null,
+            "limitations": "",
+            "possible_match_only": true,
+            "refute_criterion": "The paired control and test contradict the published failure signature.",
+            "required_inputs": [
+              "A disposable or explicitly authorised test surface",
+              "Raw output capture"
+            ],
+            "safety_level": "unreviewed published procedure; a human must assess impact before running",
+            "state": "specified"
+          },
+          "human_review": {
+            "can_prove_clean": false,
+            "confirm_criterion": "A reviewer verifies the trap's exact conditions and criterion.",
+            "expected_duration": "variable",
+            "implemented_checker": null,
+            "limitations": "Human review retains the published evidence status.",
+            "possible_match_only": true,
+            "refute_criterion": "A reviewer verifies a condition mismatch or contrary control.",
+            "required_inputs": [
+              "Exact stack, model, versions, and preserved evidence"
+            ],
+            "safety_level": "read-only comparison",
+            "state": "possible"
+          },
+          "log_scan": {
+            "can_prove_clean": false,
+            "confirm_criterion": "Send one prompt that produces at least 200 tokens five times, one request at a time, at temperature 0 with a fixed seed, and hash each completion. More than one hash means exact replay cannot be used on this server.",
+            "expected_duration": "seconds",
+            "implemented_checker": null,
+            "limitations": "Absence of a signature is not proof of safety.",
+            "possible_match_only": true,
+            "refute_criterion": "Show a later recovery or a contradictory control.",
+            "required_inputs": [
+              "Explicitly supplied bounded log files"
+            ],
+            "safety_level": "read-only",
+            "state": "possible"
+          },
+          "static_config": {
+            "can_prove_clean": false,
+            "confirm_criterion": "Send one prompt that produces at least 200 tokens five times, one request at a time, at temperature 0 with a fixed seed, and hash each completion. More than one hash means exact replay cannot be used on this server.",
+            "expected_duration": "seconds",
+            "implemented_checker": null,
+            "limitations": "Static configuration does not prove the live process used it.",
+            "possible_match_only": true,
+            "refute_criterion": "Compare with the effective runtime configuration.",
+            "required_inputs": [
+              "Explicitly supplied files: configs, launch scripts, model folder, chat template or eval results"
+            ],
+            "safety_level": "read-only",
+            "state": "possible"
+          }
+        }
+      },
+      {
+        "id": "171",
+        "modalities": {
+          "endpoint_probe": {
+            "can_prove_clean": false,
+            "confirm_criterion": "On every node, before starting the container, check that the read-only model folder already holds the file you mount into it:",
+            "expected_duration": "under one minute",
+            "implemented_checker": null,
+            "limitations": "",
+            "possible_match_only": true,
+            "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
+            "required_inputs": [],
+            "safety_level": "bounded read-only requests",
+            "state": "not_yet_designed"
+          },
+          "guided_experiment": {
+            "can_prove_clean": false,
+            "confirm_criterion": "The failure signature described by trap 171 appears under matching conditions.",
+            "expected_duration": "5-30 minutes unless the entry names a soak",
+            "implemented_checker": null,
+            "limitations": "",
+            "possible_match_only": true,
+            "refute_criterion": "The paired control and test contradict the published failure signature.",
+            "required_inputs": [
+              "A disposable or explicitly authorised test surface",
+              "Raw output capture"
+            ],
+            "safety_level": "unreviewed published procedure; a human must assess impact before running",
+            "state": "specified"
+          },
+          "human_review": {
+            "can_prove_clean": false,
+            "confirm_criterion": "A reviewer verifies the trap's exact conditions and criterion.",
+            "expected_duration": "variable",
+            "implemented_checker": null,
+            "limitations": "Human review retains the published evidence status.",
+            "possible_match_only": true,
+            "refute_criterion": "A reviewer verifies a condition mismatch or contrary control.",
+            "required_inputs": [
+              "Exact stack, model, versions, and preserved evidence"
+            ],
+            "safety_level": "read-only comparison",
+            "state": "possible"
+          },
+          "log_scan": {
+            "can_prove_clean": false,
+            "confirm_criterion": "On every node, before starting the container, check that the read-only model folder already holds the file you mount into it:",
+            "expected_duration": "seconds",
+            "implemented_checker": null,
+            "limitations": "Absence of a signature is not proof of safety.",
+            "possible_match_only": true,
+            "refute_criterion": "Show a later recovery or a contradictory control.",
+            "required_inputs": [
+              "Explicitly supplied bounded log files"
+            ],
+            "safety_level": "read-only",
+            "state": "possible"
+          },
+          "static_config": {
+            "can_prove_clean": false,
+            "confirm_criterion": "On every node, before starting the container, check that the read-only model folder already holds the file you mount into it:",
+            "expected_duration": "seconds",
+            "implemented_checker": null,
+            "limitations": "Static configuration does not prove the live process used it.",
+            "possible_match_only": true,
+            "refute_criterion": "Compare with the effective runtime configuration.",
+            "required_inputs": [
+              "Explicitly supplied files: configs, launch scripts, model folder, chat template or eval results"
+            ],
+            "safety_level": "read-only",
+            "state": "possible"
+          }
+        }
+      },
+      {
+        "id": "172",
+        "modalities": {
+          "endpoint_probe": {
+            "can_prove_clean": false,
+            "confirm_criterion": "Send one prompt twice at temperature 0.6 with no seed, then twice with different seeds, and hash the replies. You are bitten if the first pair matches and the second pair differs.",
+            "expected_duration": "under one minute",
+            "implemented_checker": null,
+            "limitations": "",
+            "possible_match_only": true,
+            "refute_criterion": "Only a trap-specific clean contract may refute the named failure.",
+            "required_inputs": [],
+            "safety_level": "bounded read-only requests",
+            "state": "not_yet_designed"
+          },
+          "guided_experiment": {
+            "can_prove_clean": false,
+            "confirm_criterion": "The failure signature described by trap 172 appears under matching conditions.",
+            "expected_duration": "5-30 minutes unless the entry names a soak",
+            "implemented_checker": null,
+            "limitations": "",
+            "possible_match_only": true,
+            "refute_criterion": "The paired control and test contradict the published failure signature.",
+            "required_inputs": [
+              "A disposable or explicitly authorised test surface",
+              "Raw output capture"
+            ],
+            "safety_level": "unreviewed published procedure; a human must assess impact before running",
+            "state": "specified"
+          },
+          "human_review": {
+            "can_prove_clean": false,
+            "confirm_criterion": "A reviewer verifies the trap's exact conditions and criterion.",
+            "expected_duration": "variable",
+            "implemented_checker": null,
+            "limitations": "Human review retains the published evidence status.",
+            "possible_match_only": true,
+            "refute_criterion": "A reviewer verifies a condition mismatch or contrary control.",
+            "required_inputs": [
+              "Exact stack, model, versions, and preserved evidence"
+            ],
+            "safety_level": "read-only comparison",
+            "state": "possible"
+          },
+          "log_scan": {
+            "can_prove_clean": false,
+            "confirm_criterion": "Send one prompt twice at temperature 0.6 with no seed, then twice with different seeds, and hash the replies. You are bitten if the first pair matches and the second pair differs.",
+            "expected_duration": "seconds",
+            "implemented_checker": null,
+            "limitations": "Absence of a signature is not proof of safety.",
+            "possible_match_only": true,
+            "refute_criterion": "Show a later recovery or a contradictory control.",
+            "required_inputs": [
+              "Explicitly supplied bounded log files"
+            ],
+            "safety_level": "read-only",
+            "state": "possible"
+          },
+          "static_config": {
+            "can_prove_clean": false,
+            "confirm_criterion": "Send one prompt twice at temperature 0.6 with no seed, then twice with different seeds, and hash the replies. You are bitten if the first pair matches and the second pair differs.",
+            "expected_duration": "seconds",
+            "implemented_checker": null,
+            "limitations": "Static configuration does not prove the live process used it.",
+            "possible_match_only": true,
+            "refute_criterion": "Compare with the effective runtime configuration.",
+            "required_inputs": [
+              "Explicitly supplied files: configs, launch scripts, model folder, chat template or eval results"
+            ],
+            "safety_level": "read-only",
+            "state": "possible"
+          }
+        }
       }
     ]
   },
@@ -14753,7 +15049,7 @@
       "control": "Repeat with the suspected variable removed or with the known-good condition.",
       "expected_duration": "5-30 minutes unless the entry names a soak",
       "human_review_still_required": true,
-      "limitations": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
+      "limitations": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. On a scored suite, reported by @scottleimroth (229; contributor-measured, scores not reproduced here). Identical temperature-0 runs of a 152-row agent suite on vLLM 0.28.0, 8 requests in flight, one GB10, using two fine-tunes of a Qwen3.8-27B-family hybrid: | Weights | Scores of 152 | Rows that flip between two runs | |---|---|---| | Seed A, NVFP4 | 130, 126, 131 | 9 to 11 | | Seed A, NVFP4, DFlash2 drafter | 130, 134, 130 | 8 to 12 | | Seed B, NVFP4 | 134, 128, 133 | 7 to 10 | | Seed A, BF16 | 133, 136, 136 | 0 to 3 | | Seed B, BF16 | 138, 136, 136 | 2 to 6 | Average at least 3 runs per side before calling a gap of a few rows real. VLLM_BATCH_INVARIANT=1 is not a way out for this model: vLLM 0.28.0 refuses to start with attention backends that do not support it (source read here). Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
       "prerequisites": [
         "A disposable or explicitly authorised test surface",
         "Raw output capture"
@@ -16619,6 +16915,102 @@
       "service_disruption": "none by default; do not run if the published check is disruptive",
       "trap_id": "168",
       "untrusted_published_check_text": "From the published source, with no GPU and nothing sent to a node (--dry-run only prints the scripts it would run): That example has two groups, g0 on nodes A1 and A2 and g1 on A3 and A4. On v0.1.0 the output begins down: cluster example-fleet group g0, every script is for A1 or A2, no line names g1, A3 or A4, and the exit status is 0. A fixed build refuses --all here with a usage error, exit 2. For any multi-group tool: after a bulk stop, list what is still running per group rather than trusting the stop command's exit status."
+    },
+    {
+      "confirm_criterion": "The failure signature described by trap 169 appears under matching conditions.",
+      "control": "Repeat with the suspected variable removed or with the known-good condition.",
+      "expected_duration": "5-30 minutes unless the entry names a soak",
+      "human_review_still_required": true,
+      "limitations": "",
+      "prerequisites": [
+        "A disposable or explicitly authorised test surface",
+        "Raw output capture"
+      ],
+      "question": "Does the observed system reproduce trap 169 under its named conditions?",
+      "raw_artefacts_to_preserve": [
+        "request/configuration",
+        "response/output",
+        "versions",
+        "timestamps"
+      ],
+      "refute_criterion": "The paired control and test contradict the published failure signature.",
+      "risk": "unreviewed published procedure; a human must assess impact before running",
+      "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
+      "service_disruption": "none by default; do not run if the published check is disruptive",
+      "trap_id": "169",
+      "untrusted_published_check_text": "Log free memory once a second from launch until the first answer, and line it up with the autotuner lines in the engine log: You are bitten if memory falls sharply after \"Model loading took\" while the autotuner is profiling, and does not fall with autotuning off."
+    },
+    {
+      "confirm_criterion": "The failure signature described by trap 170 appears under matching conditions.",
+      "control": "Repeat with the suspected variable removed or with the known-good condition.",
+      "expected_duration": "5-30 minutes unless the entry names a soak",
+      "human_review_still_required": true,
+      "limitations": "",
+      "prerequisites": [
+        "A disposable or explicitly authorised test surface",
+        "Raw output capture"
+      ],
+      "question": "Does the observed system reproduce trap 170 under its named conditions?",
+      "raw_artefacts_to_preserve": [
+        "request/configuration",
+        "response/output",
+        "versions",
+        "timestamps"
+      ],
+      "refute_criterion": "The paired control and test contradict the published failure signature.",
+      "risk": "unreviewed published procedure; a human must assess impact before running",
+      "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
+      "service_disruption": "none by default; do not run if the published check is disruptive",
+      "trap_id": "170",
+      "untrusted_published_check_text": "Send one prompt that produces at least 200 tokens five times, one request at a time, at temperature 0 with a fixed seed, and hash each completion. More than one hash means exact replay cannot be used on this server."
+    },
+    {
+      "confirm_criterion": "The failure signature described by trap 171 appears under matching conditions.",
+      "control": "Repeat with the suspected variable removed or with the known-good condition.",
+      "expected_duration": "5-30 minutes unless the entry names a soak",
+      "human_review_still_required": true,
+      "limitations": "",
+      "prerequisites": [
+        "A disposable or explicitly authorised test surface",
+        "Raw output capture"
+      ],
+      "question": "Does the observed system reproduce trap 171 under its named conditions?",
+      "raw_artefacts_to_preserve": [
+        "request/configuration",
+        "response/output",
+        "versions",
+        "timestamps"
+      ],
+      "refute_criterion": "The paired control and test contradict the published failure signature.",
+      "risk": "unreviewed published procedure; a human must assess impact before running",
+      "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
+      "service_disruption": "none by default; do not run if the published check is disruptive",
+      "trap_id": "171",
+      "untrusted_published_check_text": "On every node, before starting the container, check that the read-only model folder already holds the file you mount into it:"
+    },
+    {
+      "confirm_criterion": "The failure signature described by trap 172 appears under matching conditions.",
+      "control": "Repeat with the suspected variable removed or with the known-good condition.",
+      "expected_duration": "5-30 minutes unless the entry names a soak",
+      "human_review_still_required": true,
+      "limitations": "",
+      "prerequisites": [
+        "A disposable or explicitly authorised test surface",
+        "Raw output capture"
+      ],
+      "question": "Does the observed system reproduce trap 172 under its named conditions?",
+      "raw_artefacts_to_preserve": [
+        "request/configuration",
+        "response/output",
+        "versions",
+        "timestamps"
+      ],
+      "refute_criterion": "The paired control and test contradict the published failure signature.",
+      "risk": "unreviewed published procedure; a human must assess impact before running",
+      "rollback": "No mutation is prescribed; restore only changes explicitly authorised for the experiment.",
+      "service_disruption": "none by default; do not run if the published check is disruptive",
+      "trap_id": "172",
+      "untrusted_published_check_text": "Send one prompt twice at temperature 0.6 with no seed, then twice with different seeds, and hash the replies. You are bitten if the first pair matches and the second pair differs."
     }
   ],
   "possible_unverified_leads": {
@@ -17978,8 +18370,8 @@
   },
   "registry": {
     "canonical_enumeration": "traps/<category>/NN-*.md",
-    "canonical_trap_count": 168,
-    "content_sha256": "2b3de5484f475c6c0dd481c75bc2686cab531421791cebf3d687a88472bc11d4",
+    "canonical_trap_count": 172,
+    "content_sha256": "ad8d5f65543c016cb0e04694b4e0dc396a8241a4877693d9070c6b716e72c9bd",
     "doctor_implemented_trap_count": 70,
     "entries": [
       {
@@ -21238,7 +21630,9 @@
         "known_limitations": "",
         "mechanism": "vLLM auto-disables prefix caching for hybrid mamba/DeltaNet models, because the recurrent state is not checkpointable in that path. It says so once, in the startup log, and never again: Meanwhile a llama.cpp-family server checkpoints the recurrent state and reports 97 to 100% cache hits on the identical traffic (cache=58055/59835 and similar in agent logs).",
         "mitigation": "None client-side; choose the engine by workload shape, and state the shape whenever you publish a throughput number for a hybrid model: - Cold, long-context, one-shot (fresh 30K prompt to short answer): the re-prefilling engine wins, roughly 2x faster TTFT. - Growing agent conversation: the caching engine wins, because cached turns are decode-bound. Measured on the same model, same box, prefill = 4,030-token prompt to 5-token reply, decode = 24-token prompt to 400-token generation, greedy, single request, warm server: | | llama.cpp + MTP | vLLM, no MTP | vLLM + MTP | |---|---|---|---| | prefill tok/s | 3,400 | 6,530 | 6,636 | | decode tok/s | 109 | 63.8 | 97.9 | The prefill advantage largely evaporates under real agent traffic where the caching engine hits 97 to 100%. Neither column is \"the faster engine.\"",
-        "public_evidence_links": [],
+        "public_evidence_links": [
+          "https://github.com/Blackwellboy/model-serving-minefield/issues/221"
+        ],
         "related_traps": [],
         "source_path": "traps/runtime/47-prefix-caching-autodisabled-hybrid.md",
         "status": "contributor-measured, conditions as reported.",
@@ -24167,37 +24561,50 @@
       {
         "affected_models": [
           "Mistral checkpoints generally",
-          "Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side"
+          "Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side",
+          "Qwen3.8-27B-family hybrid"
         ],
         "affected_stacks": [
+          "vLLM",
           "llama.cpp"
         ],
-        "affected_versions_builds": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
+        "affected_versions_builds": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. On a scored suite, reported by @scottleimroth (229; contributor-measured, scores not reproduced here). Identical temperature-0 runs of a 152-row agent suite on vLLM 0.28.0, 8 requests in flight, one GB10, using two fine-tunes of a Qwen3.8-27B-family hybrid: | Weights | Scores of 152 | Rows that flip between two runs | |---|---|---| | Seed A, NVFP4 | 130, 126, 131 | 9 to 11 | | Seed A, NVFP4, DFlash2 drafter | 130, 134, 130 | 8 to 12 | | Seed B, NVFP4 | 134, 128, 133 | 7 to 10 | | Seed A, BF16 | 133, 136, 136 | 0 to 3 | | Seed B, BF16 | 138, 136, 136 | 2 to 6 | Average at least 3 runs per side before calling a gap of a few rows real. VLLM_BATCH_INVARIANT=1 is not a way out for this model: vLLM 0.28.0 refuses to start with attention backends that do not support it (source read here). Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
         "applicability": {
           "concurrency_regime": [],
           "context_regime": [],
-          "device_class": [],
+          "device_class": [
+            "gb10"
+          ],
           "exact_checkpoint": [
             "mistral checkpoints generally",
             "mistral-family",
-            "mistral-family q80 gguf of unstated provenance. the mechanism is server-side"
+            "mistral-family q80 gguf of unstated provenance. the mechanism is server-side",
+            "qwen3.8-27b-family",
+            "qwen3.8-27b-family hybrid"
           ],
           "failure_stage": [],
-          "gpu_architecture": [],
+          "gpu_architecture": [
+            "blackwell"
+          ],
           "model_family": [
-            "mistral"
+            "mistral",
+            "qwen3.8"
           ],
           "node_count": [],
           "operating_system": [],
           "parallelism": [],
           "quantization": [
+            "bf16",
             "gguf",
+            "nvfp4",
             "q80"
           ],
           "serving_stack": [
-            "llama.cpp"
+            "llama.cpp",
+            "vllm"
           ],
           "stack_version": [
+            "0.28.0",
             "b9878"
           ],
           "topology": []
@@ -24219,12 +24626,14 @@
         "evidence_strength": [
           "reproduced here"
         ],
-        "exact_conditions": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
+        "exact_conditions": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. On a scored suite, reported by @scottleimroth (229; contributor-measured, scores not reproduced here). Identical temperature-0 runs of a 152-row agent suite on vLLM 0.28.0, 8 requests in flight, one GB10, using two fine-tunes of a Qwen3.8-27B-family hybrid: | Weights | Scores of 152 | Rows that flip between two runs | |---|---|---| | Seed A, NVFP4 | 130, 126, 131 | 9 to 11 | | Seed A, NVFP4, DFlash2 drafter | 130, 134, 130 | 8 to 12 | | Seed B, NVFP4 | 134, 128, 133 | 7 to 10 | | Seed A, BF16 | 133, 136, 136 | 0 to 3 | | Seed B, BF16 | 138, 136, 136 | 2 to 6 | Average at least 3 runs per side before calling a gap of a few rows real. VLLM_BATCH_INVARIANT=1 is not a way out for this model: vLLM 0.28.0 refuses to start with attention backends that do not support it (source read here). Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
         "id": "91",
-        "known_limitations": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
+        "known_limitations": "llama.cpp b9878-2da668617 with -np 4 -fa on, one Mistral-family Q80 GGUF of unstated provenance. The mechanism is server-side and we expect it wherever continuous batching changes reduction order, but the length floor and the concurrency shape are measured on this build and this file only, and the floor in particular should be re-measured rather than assumed. We make no claim about Mistral checkpoints generally, about any named model, or about any product. A hardware caveat that matters for anyone reproducing this. The long-prompt result above is not architecture-independent: it holds on sm_120 and does not hold on sm_86 on the same binary and the same weights. See trap 94. Reproducing this on an Ampere card at 444 or more tokens will return a null. On a scored suite, reported by @scottleimroth (229; contributor-measured, scores not reproduced here). Identical temperature-0 runs of a 152-row agent suite on vLLM 0.28.0, 8 requests in flight, one GB10, using two fine-tunes of a Qwen3.8-27B-family hybrid: | Weights | Scores of 152 | Rows that flip between two runs | |---|---|---| | Seed A, NVFP4 | 130, 126, 131 | 9 to 11 | | Seed A, NVFP4, DFlash2 drafter | 130, 134, 130 | 8 to 12 | | Seed B, NVFP4 | 134, 128, 133 | 7 to 10 | | Seed A, BF16 | 133, 136, 136 | 0 to 3 | | Seed B, BF16 | 138, 136, 136 | 2 to 6 | Average at least 3 runs per side before calling a gap of a few rows real. VLLM_BATCH_INVARIANT=1 is not a way out for this model: vLLM 0.28.0 refuses to start with attention backends that do not support it (source read here). Related. Trap 92 is the other divergence source and must be switched off before this one can be characterised. Trap 88 is why cache_prompt: false can be trusted to do that on this build. Found. 2026-07-28, second coverage pass on this file.",
         "mechanism": "Three conditions, and the claim as usually worded (\"multi-slot output is non-deterministic\") names only one of them. 1. Concurrency of at least 2 is necessary. With cache_prompt: false, every concurrency-1 cell in this study was byte-identical: | arm | cells diverging | responses off majority | |---|---|---| | concurrency 1, all prompt lengths, both GPUs | 0/64 | 0/512 | That is the negative control, and it is what makes the positive result below a statement about batching rather than about the sampler or the seed. 2. There is a prompt-length floor, and it is above the length of a natural minimal reproduction. Pooled over both GPUs, both context settings, and concurrency 2 and 4: | prompt tokens | cells diverging | responses off majority | |---|---|---| | 108 to 136 | 0/32 | 0/256 | | 220 | 25/32 | 74/256 | | 444 to 1900 | 29/64 | 88/512 | A 108-token prompt never diverged, in 256 concurrent responses, at any concurrency tested. A 220-token prompt diverged in 25 of 32 cells. An experimenter who writes the smallest prompt that exercises the bug they have in mind will conclude the lane is deterministic, and will be wrong. This is the part worth carrying away: the failure mode of this reproduction is a false negative, not a false positive. 3. It is not monotone in concurrency. Concurrency 2 diverged more reliably than concurrency 4 in most cells: at 444 tokens on the Blackwell card, 8/8 replicates at concurrency 2 against 5/8 at concurrency 4. \"Add more load to make it worse\" is not sound advice here; a ragged batch appears to matter more than a full one. We are reporting the observation, not a mechanism for it.",
         "mitigation": "Send N identical requests at concurrency 2 with a prompt of at least a few hundred tokens, temperature: 0, a fixed seed, and cacheprompt: false, then hash the completions: ```bash",
-        "public_evidence_links": [],
+        "public_evidence_links": [
+          "https://github.com/Blackwellboy/model-serving-minefield/issues/229"
+        ],
         "related_traps": [
           "88",
           "92",
@@ -29332,7 +29741,9 @@
         "known_limitations": "",
         "mechanism": "Not established here. What the measurements pin down: the cap is enforced (reasoning stops at exactly the budget, mid-sentence), generation then continues until max_tokens, and none of the continuation is surfaced as content or as reasoning, in streamed or non-streamed responses. Decode after the cut ran at about 17 tokens/s (600 tokens in 35 s; 3,000 in 147-178 s), against about 47 for the uncapped 3,000-token request on the same lane. A plausible reading, not verified, is that the forced end-of-thinking token the budget path inserts is not the marker this model's reasoning parser splits on, so everything after it is held back as unparsed output. Confirming that needs the raw token stream after the cut. How this differs from its neighbours: trap 153 is the opposite failure, a budget that silently never fires. Trap 12 empties content because the reasoning itself used the whole max_tokens; here the reasoning is short and the rest of the budget disappears. Trap 162 files the answer as reasoning with finish_reason: \"stop\"; here there is no answer anywhere and the finish is length.",
         "mitigation": "Do not use a thinking-token budget on this stack until the check passes. To make a reasoning model faster without it, lower the effort level or switch thinking off for the calls that do not need it (for example, tool-loop continuations in an agent), and verify the answer is present in content on every request rather than trusting the 200.",
-        "public_evidence_links": [],
+        "public_evidence_links": [
+          "https://github.com/Blackwellboy/model-serving-minefield/issues/228"
+        ],
         "related_traps": [
           "12",
           "153",
@@ -29603,6 +30014,291 @@
         "supersession": null,
         "symptom": "You run several tensor-parallel groups from one cluster file and take them all down with rexl3-cluster down --cluster FILE --all. It prints a normal shutdown for one group and exits 0. The other groups keep running and keep their GPUs and memory. The next up on those nodes then fails on a busy GPU lock or a memory check, a long way from the command that caused it, or the \"stopped\" lane goes on answering requests.",
         "title": "down --all on a multi-group cluster tool stopped one group, said nothing about the others, and exited 0"
+      },
+      {
+        "affected_models": [
+          "Nemotron-3.5-Super-VL-120B-A12B-NVFP4 at 8a115b9d"
+        ],
+        "affected_stacks": [
+          "vLLM"
+        ],
+        "affected_versions_builds": "vLLM 0.32.0rc1.dev190+g3f1bcfd82, nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4 at 8a115b9d, 262,144-token window, --max-num-seqs 2, MTP with 5 draft tokens, one DGX Spark (GB10, 128 GB). Not tested: other models, other builds, separate GPU memory.",
+        "applicability": {
+          "concurrency_regime": [
+            "seqs 2"
+          ],
+          "context_regime": [],
+          "device_class": [
+            "dgx spark",
+            "gb10"
+          ],
+          "exact_checkpoint": [
+            "nemotron-3.5-super-vl-120b-a12b-nvfp4",
+            "nemotron-3.5-super-vl-120b-a12b-nvfp4 at 8a115b9d"
+          ],
+          "failure_stage": [
+            "load"
+          ],
+          "gpu_architecture": [
+            "blackwell"
+          ],
+          "model_family": [
+            "nemotron"
+          ],
+          "node_count": [],
+          "operating_system": [],
+          "parallelism": [],
+          "quantization": [
+            "nvfp4"
+          ],
+          "serving_stack": [
+            "vllm"
+          ],
+          "stack_version": [
+            "0.32"
+          ],
+          "topology": []
+        },
+        "category": "memory",
+        "check": "Log free memory once a second from launch until the first answer, and line it up with the autotuner lines in the engine log: You are bitten if memory falls sharply after \"Model loading took\" while the autotuner is profiling, and does not fall with autotuning off.",
+        "contributor": "@scottleimroth",
+        "diagnostic_modalities": [
+          "static_config",
+          "log_scan",
+          "guided_experiment",
+          "human_review"
+        ],
+        "doctor_coverage": {
+          "implemented": false,
+          "source": null
+        },
+        "evidence_strength": [
+          "contributor-measured, conditions as reported"
+        ],
+        "exact_conditions": "vLLM 0.32.0rc1.dev190+g3f1bcfd82, nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4 at 8a115b9d, 262,144-token window, --max-num-seqs 2, MTP with 5 draft tokens, one DGX Spark (GB10, 128 GB). Not tested: other models, other builds, separate GPU memory.",
+        "id": "169",
+        "known_limitations": "",
+        "mechanism": "Partly established. The engine log shows FlashInfer's autotuner running during the drop, on trtllm::fused_moe::gemm2 (17 of 21 profiles) at the stop. Which memory pool it allocates from was not traced. --gpu-memory-utilization 0.75 did not prevent the drop.",
+        "mitigation": "Start with --no-enable-flashinfer-autotune. The same image and checkpoint then served with 22.5 GiB free once loaded, and never fell below 18.4 GiB in later benchmark runs. The speed autotuning might have gained was not measured.",
+        "public_evidence_links": [
+          "https://github.com/Blackwellboy/model-serving-minefield/issues/219"
+        ],
+        "related_traps": [],
+        "source_path": "traps/memory/169-flashinfer-autotune-warmup-host-memory.md",
+        "status": "contributor-measured, conditions as reported.",
+        "supersession": null,
+        "symptom": "On a 128 GB unified-memory box the weights load normally and free memory holds steady. Then, during warm-up, it falls by about 32 GiB in three minutes and a memory guard stops the server before it answers anything. | Seconds from launch | Free host memory (MemAvailable) | |---|---| | 0 | 117.5 GiB | | 60 to 240 (weights loading, 70.1 GiB) | 39.6 to 40.8 GiB | | 301 to 361 | 46.2 to 46.6 GiB | | 542 | 38.9 GiB | | 602 | 21.7 GiB | | 663 | 13.5 GiB | | 712 (stopped by an 8 GiB guard) | 6.3 GiB |",
+        "title": "vLLM's FlashInfer autotuning at warm-up can take tens of GiB of host memory after the weights have loaded"
+      },
+      {
+        "affected_models": [
+          "Nemotron-3.5-Super-VL-120B-A12B-NVFP4 at 8a115b9d"
+        ],
+        "affected_stacks": [
+          "SGLang"
+        ],
+        "affected_versions_builds": "SGLang v0.5.20 (arm64 image sha256:b0d8718a...), nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4 at 8a115b9d, `--mamba-backend flashinfer --max-running-requests 2 --chunked-prefill-size 8192`, one DGX Spark (GB10).",
+        "applicability": {
+          "concurrency_regime": [],
+          "context_regime": [],
+          "device_class": [
+            "dgx spark",
+            "gb10"
+          ],
+          "exact_checkpoint": [
+            "nemotron-3.5-super-vl-120b-a12b-nvfp4",
+            "nemotron-3.5-super-vl-120b-a12b-nvfp4 at 8a115b9d"
+          ],
+          "failure_stage": [
+            "prefill"
+          ],
+          "gpu_architecture": [
+            "blackwell"
+          ],
+          "model_family": [
+            "nemotron"
+          ],
+          "node_count": [],
+          "operating_system": [],
+          "parallelism": [],
+          "quantization": [
+            "nvfp4"
+          ],
+          "serving_stack": [
+            "sglang"
+          ],
+          "stack_version": [
+            "v0.5.20"
+          ],
+          "topology": []
+        },
+        "category": "runtime",
+        "check": "Send one prompt that produces at least 200 tokens five times, one request at a time, at temperature 0 with a fixed seed, and hash each completion. More than one hash means exact replay cannot be used on this server.",
+        "contributor": "@scottleimroth",
+        "diagnostic_modalities": [
+          "static_config",
+          "log_scan",
+          "guided_experiment",
+          "human_review"
+        ],
+        "doctor_coverage": {
+          "implemented": false,
+          "source": null
+        },
+        "evidence_strength": [
+          "contributor-measured, conditions as reported"
+        ],
+        "exact_conditions": "SGLang v0.5.20 (arm64 image sha256:b0d8718a...), nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4 at 8a115b9d, `--mamba-backend flashinfer --max-running-requests 2 --chunked-prefill-size 8192`, one DGX Spark (GB10).",
+        "id": "170",
+        "known_limitations": "",
+        "mechanism": "Not established. Speculation and stochastic rounding were ruled out one at a time. The FlashInfer Mamba backend, chunked prefill and kernel autotuning were not varied.",
+        "mitigation": "None found. Score outcomes over repeated runs instead of comparing text. --enable-deterministic-inference was not tried; read trap 144 first, because that flag caps a workspace that long prompts need.",
+        "public_evidence_links": [
+          "https://github.com/Blackwellboy/model-serving-minefield/issues/222"
+        ],
+        "related_traps": [
+          "91",
+          "144"
+        ],
+        "source_path": "traps/runtime/170-sglang-hybrid-temp0-not-repeatable.md",
+        "status": "contributor-measured, conditions as reported.",
+        "supersession": null,
+        "symptom": "The same prompt sent five times, one at a time, at temperature 0 with a fixed seed returns five completions with different wording and lengths. Every answer is correct, so an outcome check passes. Anything that replays or hashes output fails. Prompts of 3 and 19 tokens gave one hash in every arm, so a quick test looks clean. | Arm (long generation, 5 requests) | Distinct completions | Completion tokens | |---|---|---| | Model card recipe: EAGLE, float16 Mamba state, stochastic rounding | 5 | 183, 193, 198, 221, 243 | | Stochastic rounding off | 5 | 216, 217, 228, 232, 235 | | Stochastic rounding and speculation off | 5 | 191, 200, 209, 233, 236 | | vLLM nightly, same checkpoint, MTP | 1 | one length |",
+        "title": "SGLang on a hybrid Mamba model gives five different answers to five identical temperature-0 requests"
+      },
+      {
+        "affected_models": [
+          "DeepSeek-V4.1-Flash-1017 on two DGX Sparks. deepseek-ai/DeepSeek-V4.1-Flash-10"
+        ],
+        "affected_stacks": [
+          "Docker"
+        ],
+        "affected_versions_builds": "Docker with the NVIDIA runtime. Our own retired deploy/blackfold-native recipe, which used this mount line, with DeepSeek-V4.1-Flash-1017 on two DGX Sparks. deepseek-ai/DeepSeek-V4.1-Flash-1017 at 1bae0e10 ships no chat_template.jinja, so a folder made from it has nothing to mount onto.",
+        "applicability": {
+          "concurrency_regime": [],
+          "context_regime": [],
+          "device_class": [
+            "dgx spark"
+          ],
+          "exact_checkpoint": [
+            "deepseek-ai deepseek-v4.1-flash-1017",
+            "deepseek-v4.1-flash-1017",
+            "deepseek-v4.1-flash-1017 on two dgx sparks. deepseek-ai deepseek-v4.1-flash-10"
+          ],
+          "failure_stage": [],
+          "gpu_architecture": [
+            "blackwell"
+          ],
+          "model_family": [
+            "deepseek"
+          ],
+          "node_count": [],
+          "operating_system": [],
+          "parallelism": [],
+          "quantization": [],
+          "serving_stack": [
+            "docker"
+          ],
+          "stack_version": [],
+          "topology": []
+        },
+        "category": "runtime",
+        "check": "On every node, before starting the container, check that the read-only model folder already holds the file you mount into it:",
+        "contributor": "@scottleimroth",
+        "diagnostic_modalities": [
+          "static_config",
+          "log_scan",
+          "guided_experiment",
+          "human_review"
+        ],
+        "doctor_coverage": {
+          "implemented": false,
+          "source": null
+        },
+        "evidence_strength": [
+          "contributor-measured, conditions as reported"
+        ],
+        "exact_conditions": "Docker with the NVIDIA runtime. Our own retired deploy/blackfold-native recipe, which used this mount line, with DeepSeek-V4.1-Flash-1017 on two DGX Sparks. deepseek-ai/DeepSeek-V4.1-Flash-1017 at 1bae0e10 ships no chat_template.jinja, so a folder made from it has nothing to mount onto.",
+        "id": "171",
+        "known_limitations": "",
+        "mechanism": "The launch mounts a file inside a folder that is itself mounted read-only: If the model folder already has a chat_template.jinja, the second mount sits on top of it. If it does not, Docker has to create a file to mount onto, and /model is already read-only.",
+        "mitigation": "Copy the template into the model folder on every node first. This is what the reporter did. Mounting the template outside the read-only folder and pointing the server at it should also work; that was not tested.",
+        "public_evidence_links": [
+          "https://github.com/Blackwellboy/model-serving-minefield/issues/225"
+        ],
+        "related_traps": [],
+        "source_path": "traps/runtime/171-single-file-bind-into-read-only-bind.md",
+        "status": "contributor-measured, conditions as reported.",
+        "supersession": null,
+        "symptom": "The serve container does not start, or does not pick up its chat template, although both host paths exist and the template file is fine. The same command works with another checkpoint.",
+        "title": "a container will not start when Docker mounts a single file, such as chat_template.jinja, into a read-only model folder that lacks it"
+      },
+      {
+        "affected_models": [
+          "Qwen3.8-27B-family NVFP4 checkpoint with a DFlash2 drafter"
+        ],
+        "affected_stacks": [],
+        "affected_versions_builds": "TensorFold 0.6.5 (CUDA), a Qwen3.8-27B-family NVFP4 checkpoint with a DFlash2 drafter, --parallel 2, one DGX Spark (GB10).",
+        "applicability": {
+          "concurrency_regime": [],
+          "context_regime": [],
+          "device_class": [
+            "dgx spark",
+            "gb10"
+          ],
+          "exact_checkpoint": [
+            "qwen3.8-27b-family",
+            "qwen3.8-27b-family nvfp4 checkpoint with a dflash2 drafter"
+          ],
+          "failure_stage": [],
+          "gpu_architecture": [
+            "blackwell"
+          ],
+          "model_family": [
+            "qwen3.8"
+          ],
+          "node_count": [],
+          "operating_system": [],
+          "parallelism": [],
+          "quantization": [
+            "nvfp4"
+          ],
+          "serving_stack": [],
+          "stack_version": [],
+          "topology": []
+        },
+        "category": "evaluation",
+        "check": "Send one prompt twice at temperature 0.6 with no seed, then twice with different seeds, and hash the replies. You are bitten if the first pair matches and the second pair differs.",
+        "contributor": "@scottleimroth",
+        "diagnostic_modalities": [
+          "static_config",
+          "log_scan",
+          "guided_experiment",
+          "human_review"
+        ],
+        "doctor_coverage": {
+          "implemented": false,
+          "source": null
+        },
+        "evidence_strength": [
+          "contributor-measured, conditions as reported"
+        ],
+        "exact_conditions": "TensorFold 0.6.5 (CUDA), a Qwen3.8-27B-family NVFP4 checkpoint with a DFlash2 drafter, --parallel 2, one DGX Spark (GB10).",
+        "id": "172",
+        "known_limitations": "",
+        "mechanism": "server/request_options.py derives an omitted seed from the prompt. This is deliberate, and it makes sampled output repeatable. Many other engines use a fresh random seed instead, so code written for them silently gets n copies of one sample. TENSORFOLD_SEED_SALT is set once per server, so it does not separate repeated requests to that server.",
+        "mitigation": "Send a different seed with every draw. Before trusting a median or a vote, check that the draws really differ.",
+        "public_evidence_links": [
+          "https://github.com/Blackwellboy/model-serving-minefield/issues/227"
+        ],
+        "related_traps": [
+          "91"
+        ],
+        "source_path": "traps/evaluation/172-omitted-seed-keyed-to-prompt.md",
+        "status": "contributor-measured, conditions as reported.",
+        "supersession": null,
+        "symptom": "You send the same prompt several times at a temperature above 0 to take a median, a vote or the best of n. Every reply is byte-identical, so the extra draws add nothing. Every request returns HTTP 200 and nothing in the response says so. | 30 prompts, temperature 0.6, topp 0.95, no seed, 3 draws | Identical | |---|---| | Reply text | 30 of 30 | | Completion tokens | 30 of 30 | | Reasoning length | 30 of 30 | With a different seed per draw, item totals differed on 29 of 29, 25 of 29 and 27 of 29 pairs.",
+        "title": "TensorFold ties an omitted seed to the prompt, so repeated samples are the same sample"
       }
     ],
     "schema_version": "1.1"
