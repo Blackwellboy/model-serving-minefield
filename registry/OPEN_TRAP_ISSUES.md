@@ -88,6 +88,54 @@ Coverage snapshot: the doctor implements checks for **70 of 168** entries.  98 u
 - **REFUTE.** Under matching conditions the field behaves the same on all three servers; the 400 comes from a missing launch option the issue did not record (an explicit `--reasoning-config`) rather than from the parser; the "enforced" reading rests on total completion tokens instead of the server's reasoning-token count; or the "ignored" engine does honour a per-request budget when the server flag is absent.
 - **Boundary.** One box, three servers, one model each. The per-parser mechanism is read from source in the images, not instrumented. The harness-level consequence (a rejected field scoring every item as failed) depends on the harness. Dedupe against trap 164 (what an enforced budget cut does to the answer), trap 77 (fields silently accepted on another server) and issue #166 (an SGLang budget processor with the wrong marker ids) before adjudication.
 
+### Q246. An ALDRISE server without xgrammar falls back from the native Qwen4 tokenizer and returns HTTP 500 for thinking off plus a reasoning effort
+
+- **Public issue.** https://github.com/Blackwellboy/model-serving-minefield/issues/246
+- **Criteria provenance.** Drafted for maintainer review; not yet signed off.
+- **CONFIRM.** Pin the ALDRISE commit, tokenizer files and transformers version, and start the server from an image without `xgrammar`. The log shows the native tokenizer load failing and the fallback to `tokenizer-compat`. A request with `enable_thinking: false` and `reasoning_effort: low` returns HTTP 500, while the same request without the effort returns 200. Then make `xgrammar` importable, change nothing else, and show that the native tokenizer loads and the first request returns 200.
+- **REFUTE.** The native tokenizer loads without the package, the 500 also occurs with the native tokenizer, or the fallback server answers the request normally.
+- **Boundary.** Reported on V5.9.2 with one tokenizer copy. The fallback and the native-only reconciliation step were read in ALDRISE source at 8045b3b; the 500 was not reproduced here.
+
+### Q247. ALDRISE release settings switch off the engine's three thinking-loop guards
+
+- **Public issue.** https://github.com/Blackwellboy/model-serving-minefield/issues/247
+- **Criteria provenance.** Drafted for maintainer review; not yet signed off.
+- **CONFIRM.** At a pinned commit, show that `unified_decode.env` sets `Q4_THINK_LOOP_BREAK`, `Q4_MAX_THINK_TOKS` and `Q4_THINK_BUDGET_CAP` to 0 while the engine defaults are on, and that the running server's environment has those values. For the effect, replay one long agent request many times in fresh servers with the guards off and on, in alternating order, and compare how many replies run to the token limit.
+- **REFUTE.** The running server does not use those values, or the release settings enable the guards.
+- **Boundary.** The settings half is source-checkable and was read at 8045b3b. The reporter's loop went away after a restart with 0 guard breaks logged, so the report does not show that the guards fix it. Keep the two halves apart.
+
+### Q248. ALDRISE keeps mid-prompt snapshots for only the active slot, so a new task that shares the agent setup reuses none of its prompt
+
+- **Public issue.** https://github.com/Blackwellboy/model-serving-minefield/issues/248
+- **Criteria provenance.** Drafted for maintainer review; not yet signed off.
+- **CONFIRM.** On a pinned build with several slots, send one shared system prompt and tool list (about 20k tokens) with different first user messages from two slots. The second reply reports 0 cached tokens with `Q4_SLOT_SNAPS` off and most of the shared prefix with `Q4_SLOT_SNAPS=1`, with time to first token for both arms.
+- **REFUTE.** The second request reuses the shared prefix with the switch off, or the switch makes no difference.
+- **Boundary.** Reported on V5.9.2 and V8.1. Source at 8045b3b has the switch, off by default. Only concurrent agents are affected. Dedupe against trap 47.
+
+### Q249. TensorFold's served model name is the priority key, and an unknown model name is answered with HTTP 200
+
+- **Public issue.** https://github.com/Blackwellboy/model-serving-minefield/issues/249
+- **Criteria provenance.** Drafted for maintainer review; not yet signed off.
+- **CONFIRM.** Pin the image digest. Show the option in the engine's own help or source, then send requests naming the base model, a configured alias and an unknown name. The unknown name returns 200 and the reply's `model` field differs from the name sent. Under load, show that the alias changes scheduling.
+- **REFUTE.** The unknown name is rejected, the reply echoes the unknown name, or the option comes only from the reporter's local patch.
+- **Boundary.** The option was not found in public TensorFold source at 17c73e1; the reporter read it from a binary and runs a local patch. The effect on priority under load is not shown. Dedupe against trap 141.
+
+### Q250. The first start of a new TensorFold DeepSeek build writes a full prepared copy of the model and can fill the disk
+
+- **Public issue.** https://github.com/Blackwellboy/model-serving-minefield/issues/250
+- **Criteria provenance.** Drafted for maintainer review; not yet signed off.
+- **CONFIRM.** With a pinned build and checkpoint, record free disk space and the prepared-model folder before and after the first start on each node. The new folder is about the size of the prepared weights, and starting a second build adds another copy without removing the first.
+- **REFUTE.** The second build reuses the first copy, or the space is freed without operator action.
+- **Boundary.** One build line on two nodes; 107,576,315,904 bytes per node as reported. The lost log writes are one incident. The general check is free space against everything the first start writes, not only the image.
+
+### Q251. Docker starting before DHCP assigns the host address leaves a container published on that address running with no network
+
+- **Public issue.** https://github.com/Blackwellboy/model-serving-minefield/issues/251
+- **Criteria provenance.** Drafted for maintainer review; not yet signed off.
+- **CONFIRM.** On a host with a DHCP address, publish a container on that address and reboot. The container shows as running, `ss -ltn` has no listener on the address, and the Docker log has `cannot assign requested address` from before the address appeared. Making Docker wait for the address and rebooting again restores the listener.
+- **REFUTE.** Docker retries the bind once the address appears, or the container is not reported as running.
+- **Boundary.** One host and one fix, confirmed by one further reboot. A static address and other network-online dependencies were not tested.
+
 ### Q113. GB10 page cache can impose a large calibration slowdown while `MemAvailable` barely moves
 
 - **Public issue.** https://github.com/Blackwellboy/model-serving-minefield/issues/113
