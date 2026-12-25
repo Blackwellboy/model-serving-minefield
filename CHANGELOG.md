@@ -6,6 +6,12 @@ CLI/MCP surface or the docs adds an entry at the top of this file, under a
 pull request that changes those paths without touching this file; label it
 `no-changelog` for a change nobody would look for here (typo, CI-only).
 
+## 2026-12-25 - open trap queue: issues 246 to 251 preregistered
+
+- `registry/OPEN_TRAP_ISSUES.md` gains queue entries Q246 to Q251 for the six open `[trap]` issues that were missing, each with an issue link and **CONFIRM**, **REFUTE** and **Boundary** criteria drawn from the issue's own text and a source check.
+- The published-count check follows the website's current wording ("serving faults documented").
+- No trap number is allocated, nothing is promoted or closed, and no registry or Doctor count changes.
+
 ## 2026-12-25 - offline results check accepts UTF-8 files that start with a byte-order mark
 
 - `minefield` read JSON and JSONL results files as plain UTF-8 and rejected valid files that start with a byte-order mark. They now give the same report as files without one. Contributed by Jeff Walsh (@jeffwalsh728-tech) in #238, with a test for both formats. Registry count and Doctor coverage are unchanged.

@@ -57,7 +57,7 @@
       "peer": "bbio",
       "derive": "entries",
       "artifact": "index.html",
-      "pattern": "<b>(\\d+)</b><span>serving traps documented",
+      "pattern": "<b>(\\d+)</b><span>serving faults documented",
       "why": "published count, generated in another repo from this tree"
     }
   ]
