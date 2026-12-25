@@ -38,5 +38,7 @@ vote, check that the draws really differ.
 **Related.** [Trap 91](../runtime/91-concurrency-nondeterminism-has-a-prompt-length-floor.md)
 is the opposite surprise: output that should repeat and does not.
 
+**Found.** Reported 2026-10-25.
+
 **Attribution.** @scottleimroth,
 [issue #227](https://github.com/Blackwellboy/model-serving-minefield/issues/227).

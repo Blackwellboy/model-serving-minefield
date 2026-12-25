@@ -39,5 +39,7 @@ that flag caps a workspace that long prompts need.
 **Related.** [Trap 91](91-concurrency-nondeterminism-has-a-prompt-length-floor.md)
 needs at least two requests at once. This one appears with one at a time.
 
+**Found.** Reported 2026-10-16.
+
 **Attribution.** @scottleimroth,
 [issue #222](https://github.com/Blackwellboy/model-serving-minefield/issues/222).

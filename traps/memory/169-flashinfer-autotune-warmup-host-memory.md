@@ -47,5 +47,7 @@ measured.
 **Limits.** 32 GiB is the drop up to the guard stop, so it may be a floor.
 Whether the memory is released when tuning ends is unknown.
 
+**Found.** Reported 2026-10-16.
+
 **Attribution.** @scottleimroth,
 [issue #219](https://github.com/Blackwellboy/model-serving-minefield/issues/219).

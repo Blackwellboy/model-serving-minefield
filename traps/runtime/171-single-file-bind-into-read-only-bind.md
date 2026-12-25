@@ -36,5 +36,7 @@ ls "$MODEL_DIR/chat_template.jinja"
 what the reporter did. Mounting the template outside the read-only folder and
 pointing the server at it should also work; that was not tested.
 
+**Found.** 2026-10-22, on a first setup of the recipe. Reported 2026-10-21.
+
 **Attribution.** @scottleimroth,
 [issue #225](https://github.com/Blackwellboy/model-serving-minefield/issues/225).
