@@ -28,7 +28,9 @@ def classify(obs):
 
 def evaluate(doc):
   state, code = classify(doc if isinstance(doc, dict) else {})
-  if code == NOTHING and state == "INCONCLUSIVE":
+  # Any NOTHING state, including health-only liveness, is not a clean verdict:
+  # a 200 on /health without a generation is exactly what Trap 112 warns about.
+  if code == NOTHING:
     return NOTHING, {"status": "INCONCLUSIVE", "readiness_state": state}
   if code == BLOCKING:
     return BLOCKING, {"status": "PROBLEM", "readiness_state": state,
@@ -44,7 +46,10 @@ def _empty():
 NEGATIVE_CONTROLS = [("false positive wrapper", _neg_fp), ("false negative 401", _neg_fn)]
 EMPTY_SET_CONTROL = ("empty", _empty)
 REGRESSION_ASSERTS = [("401 not down when not treated_as_down",
-  lambda: evaluate({"http_status":401,"path":"/v1/models","treated_as_down":False})[0]==OK)]
+  lambda: evaluate({"http_status":401,"path":"/v1/models","treated_as_down":False})[0]==OK),
+  ("health-only liveness is not CLEAN",
+  lambda: evaluate({"health_200": True}) == (NOTHING, {"status": "INCONCLUSIVE",
+                                                       "readiness_state": "WRAPPER_HEALTH_ONLY"}))]
 
 if __name__ == "__main__":
   raw = sys.stdin.read().strip()

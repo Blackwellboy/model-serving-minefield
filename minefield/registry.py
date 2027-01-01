@@ -14,7 +14,9 @@ from .diagnosis_contract import documented_conditions
 ROOT = Path(__file__).resolve().parents[1]
 ENTRY_RE = re.compile(r"^(?P<id>\d{2,})-.+\.md$")
 TITLE_RE = re.compile(r"^#\s+Trap\s+(\d+):\s*(.+?)\s*$", re.M | re.I)
-STATUS_RE = re.compile(r"^\*\*Status:\s*(.+?)(?:\*\*|$)", re.M | re.I)
+# A bold status may wrap across lines; it ends at the closing ** but never
+# runs past a blank line.
+STATUS_RE = re.compile(r"^\*\*Status:\s*((?:(?!\n\s*\n)[\s\S])+?)\*\*", re.M | re.I)
 FINDER_RE = re.compile(
     r"^\*\*Found (?:by|and measured by|and reported by)\s+(.+?)(?:\.\*\*|\*\*|$)",
     re.M | re.I,
@@ -84,6 +86,32 @@ def _doctor_paths(root: Path) -> dict[str, str]:
     raise RegistryError("doctor TRAP_PATHS was not found")
 
 
+def _doctor_clean_capable(root: Path) -> set[str]:
+    """Trap ids the Doctor can ever report CLEAN for.
+
+    A trap qualifies when some doc.ok([...]) call names it and it is not in
+    TRAPS_NEVER_CLEAN. A trap with no doc.ok anywhere can reach PROBLEM,
+    INCONCLUSIVE or UNKNOWN, but never a clean verdict, so coverage must not
+    say it can prove clean.
+    """
+    tree = ast.parse((root / "doctor" / "minefield_doctor.py").read_text(encoding="utf-8"))
+    ok_ids: set[str] = set()
+    never: set[str] = set()
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "ok" and node.args
+                and isinstance(node.args[0], (ast.List, ast.Tuple))):
+            for element in node.args[0].elts:
+                if isinstance(element, ast.Constant) and isinstance(element.value, str):
+                    ok_ids.add(element.value)
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "TRAPS_NEVER_CLEAN" for t in node.targets
+        ):
+            never = {str(key) for key in ast.literal_eval(node.value)}
+    return ok_ids - never
+
+
 def _clean(text: str, limit: int = 2400) -> str:
     text = re.sub(r"```.*?```", " ", text, flags=re.S)
     text = re.sub(r"<!--.*?-->", " ", text, flags=re.S)
@@ -99,7 +127,10 @@ def _clean(text: str, limit: int = 2400) -> str:
         return f"\uE000{len(inline_code) - 1}\uE001"
 
     text = re.sub(r"`([^`\n]+)`", stash_inline_code, text)
-    text = re.sub(r"[*_#]", "", text)
+    text = re.sub(r"[*#]", "", text)
+    # Underscores only where they are Markdown emphasis (at a word edge), so
+    # identifiers such as mlx_lm, reasoning_content and finish_reason survive.
+    text = re.sub(r"(?<!\w)_+|_+(?!\w)", "", text)
     for index, value in enumerate(inline_code):
         text = text.replace(f"\uE000{index}\uE001", value)
     return re.sub(r"\s+", " ", text).strip()[:limit]
@@ -168,6 +199,7 @@ def compile_registry(root: Path = ROOT) -> dict[str, Any]:
     paths = canonical_paths(root)
     symptoms = _readme_symptoms(root)
     doctor = _doctor_paths(root)
+    doctor_clean = _doctor_clean_capable(root)
     overrides = _load_overrides(root)
     canonical_ids = {ENTRY_RE.match(path.name).group("id") for path in paths}  # type: ignore[union-attr]
     unknown_overrides = sorted(set(overrides) - canonical_ids)
@@ -245,7 +277,10 @@ def compile_registry(root: Path = ROOT) -> dict[str, Any]:
             "public_evidence_links": sorted(set(LINK_RE.findall(text))),
             "doctor_coverage": {
                 "implemented": trap_id in doctor,
-                "source": f"doctor/{doctor[trap_id]}" if trap_id in doctor else None,
+                # The check lives in the Doctor script; TRAP_PATHS values are
+                # the trap's own path, which source_path already carries.
+                "source": "doctor/minefield_doctor.py" if trap_id in doctor else None,
+                "can_reach_clean": trap_id in doctor and trap_id in doctor_clean,
             },
             "diagnostic_modalities": [],
             "known_limitations": _section(

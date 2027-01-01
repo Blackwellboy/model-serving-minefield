@@ -406,7 +406,14 @@ def main(argv: list[str] | None = None) -> int:
         _emit(value if args.json else "\n".join(f"{k}: {v}" for k, v in value.items()),
               as_json=args.json)
     elif args.command == "agent-bundle":
-        _emit(verify() if args.verify else build())
+        if args.verify:
+            try:
+                _emit(verify())
+            except RuntimeError as exc:
+                print(f"agent-bundle --verify: {exc}", file=sys.stderr)
+                return 1
+        else:
+            _emit(build())
     elif args.command == "bundle":
         bundle_plan = plan(configs=args.config, logs=args.log, doctor_report=args.doctor_report)
         if args.no_write:
@@ -462,9 +469,12 @@ def main(argv: list[str] | None = None) -> int:
         wrapper = derive_blind_packet(full)
         leaks = assert_no_leak(wrapper)
         if leaks:
-            wrapper["leak_check"] = {"status": "FAIL", "leaks": leaks}
-        else:
-            wrapper["leak_check"] = {"status": "PASS", "leaks": []}
+            # A packet that still carries anchoring fields is not blind: do
+            # not print it or write it where a reviewer would read it.
+            _emit({"status": "FAIL", "error": "blind_packet_leak",
+                   "leak_check": {"status": "FAIL", "leaks": leaks}})
+            return 2
+        wrapper["leak_check"] = {"status": "PASS", "leaks": []}
         _emit(wrapper)
         if args.out:
             Path(args.out).write_text(
