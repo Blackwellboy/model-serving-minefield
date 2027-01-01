@@ -300,7 +300,7 @@ curl -sO https://raw.githubusercontent.com/Blackwellboy/model-serving-minefield/
 python3 minefield_doctor.py --base-url http://localhost:8000/v1
 ```
 
-Read-only and bounded: GET probes plus at most 12 small temperature-0
+Read-only and bounded: GET probes plus at most 48 small temperature-0
 completions, nothing sent anywhere but your endpoint. Add
 `--hf-repo org/name` for the checkpoint-config checks, and
 `--hf-revision <tag or commit>` if you serve a pinned revision rather than

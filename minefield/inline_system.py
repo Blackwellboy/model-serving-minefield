@@ -195,8 +195,11 @@ def _spans(
                 invalid.append(f"missing close for marker {event['open']}")
             elif close_at > next_start and event["role"] in {"system", "user"}:
                 invalid.append(f"another role marker precedes close for {event['open']}")
-            else:
+            elif 0 <= close_at <= next_start:
                 end = close_at
+            # An unclosed or overrunning close on another role keeps the span
+            # bounded by the next marker instead of collapsing it (end=-1) or
+            # letting it overlap the following turn.
         spans.append({
             "role": event["role"],
             "start": event["content_start"],
@@ -536,8 +539,13 @@ def classify_manifest(manifest: dict[str, Any]) -> dict[str, Any]:
 
 
 def load_manifest(path: str | Path) -> dict[str, Any]:
-    target = Path(path).resolve(strict=True)
-    if not target.is_file() or target.is_symlink():
+    raw = Path(path)
+    # Check the path as given: after resolve() a symlink is already followed
+    # and is_symlink() is always False.
+    if raw.is_symlink():
+        raise EvidenceError("manifest path must be a regular non-symlink file")
+    target = raw.resolve(strict=True)
+    if not target.is_file():
         raise EvidenceError("manifest path must be a regular non-symlink file")
     if target.stat().st_size > MAX_EVIDENCE_BYTES:
         raise EvidenceError("manifest exceeds the size limit")
@@ -552,8 +560,13 @@ def load_manifest(path: str | Path) -> dict[str, Any]:
 
 def inspect_template(path: str | Path) -> dict[str, Any]:
     """Hash a supplied local template without executing it."""
-    target = Path(path).resolve(strict=True)
-    if not target.is_file() or target.is_symlink():
+    raw = Path(path)
+    # Check the path as given: after resolve() a symlink is already followed
+    # and is_symlink() is always False.
+    if raw.is_symlink():
+        raise EvidenceError("template path must be a regular non-symlink file")
+    target = raw.resolve(strict=True)
+    if not target.is_file():
         raise EvidenceError("template path must be a regular non-symlink file")
     if target.stat().st_size > MAX_EVIDENCE_BYTES:
         raise EvidenceError("template exceeds the size limit")

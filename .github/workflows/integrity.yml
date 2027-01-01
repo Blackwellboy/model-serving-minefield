@@ -196,7 +196,11 @@ jobs:
       - name: doctor suite
         id: doctor
         if: always()
-        run: python3 -m unittest discover -s doctor/tests -t doctor/tests
+        # jinja2 is optional for the Doctor but the sandboxed-render tests need
+        # it: without it there is no local render to check.
+        run: |
+          python3 -m pip install "jinja2>=3.1"
+          python3 -m unittest discover -s doctor/tests -t doctor/tests
 
       # Every test_*.py in checks/tests, discovered rather than listed.
       #

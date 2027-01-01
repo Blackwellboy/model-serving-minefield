@@ -302,7 +302,7 @@ def check_separation(root, entries, cfg, findings):
     if os.path.exists(core):
         ctext = read(core)
         for tid in sorted(ids):
-            if tid in ctext:
+            if re.search(r"\b%s\b" % re.escape(tid), ctext):  # U01 must not match U012
                 findings.append(Finding(
                     "US-NOT-CORE", "CORE.md",
                     "Core cites upstream entry %s. Core is the measured "

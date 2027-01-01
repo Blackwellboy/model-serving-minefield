@@ -25,7 +25,15 @@ def _ids_from_finding(finding: dict[str, Any]) -> list[str]:
     if not values:
         one = finding.get("trap_id")
         values = [one] if one is not None else []
+    if isinstance(values, (str, int)):
+        values = [values]
     return [str(value).zfill(2) for value in values if value is not None]
+
+
+def _is_canonical_id(trap_id: str) -> bool:
+    """Numbered registry traps only. The Doctor also emits advisory ids such as
+    ``mm-surface`` and ``mm-audio-video`` that are not registry entries."""
+    return str(trap_id).isdigit()
 
 
 def diagnose_environment(
@@ -150,7 +158,8 @@ def diagnose_environment(
                 "trap_id": trap_id,
                 "title": entry.get("title", ""),
                 "source_path": entry.get("source_path"),
-                "evidence_status": entry.get("evidence_status"),
+                # Compiled entries carry the verbatim status under "status".
+                "evidence_status": entry.get("evidence_status") or entry.get("status"),
                 "confirmation_check": entry.get("check", ""),
                 "signals": [],
                 "_score": 0.0,
@@ -186,10 +195,24 @@ def diagnose_environment(
     checked_clean: set[str] = set()
     nonclean_live: set[str] = set()
     live_unknown: set[str] = set()
+    live_advisory: list[dict[str, Any]] = []
     if live_result:
         for finding in live_result.get("findings") or []:
+            if not isinstance(finding, dict):
+                continue
             level = str(finding.get("level") or "")
             for trap_id in _ids_from_finding(finding):
+                if not _is_canonical_id(trap_id):
+                    # Advisory surface checks (multimodal surface, audio/video)
+                    # are reported separately and never counted as registry
+                    # coverage.
+                    live_advisory.append({
+                        "id": trap_id,
+                        "level": level,
+                        "code": finding.get("code"),
+                        "title": finding.get("title"),
+                    })
+                    continue
                 if level == "OK":
                     checked_clean.add(trap_id)
                     if trap_id in candidates:
@@ -257,7 +280,8 @@ def diagnose_environment(
     selected_probe_traps: set[str] = set()
     if live_result:
         for probe in live_result.get("selected_probe_detail") or []:
-            selected_probe_traps.update(str(t).zfill(2) for t in probe.get("traps") or [])
+            selected_probe_traps.update(str(t).zfill(2) for t in probe.get("traps") or []
+                                        if _is_canonical_id(str(t)))
 
     warnings = [
         "Every canonical trap was considered for routing, but only implemented detectors/probes can test it automatically.",
@@ -293,5 +317,6 @@ def diagnose_environment(
         "live_checked_clean_traps": sorted(checked_clean, key=int),
         "live_could_not_check_traps": sorted(live_unknown, key=int),
         "live_selected_probe_traps": sorted(selected_probe_traps, key=int),
+        "live_advisory_findings": live_advisory,
         "warnings": warnings,
     }

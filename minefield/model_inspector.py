@@ -26,7 +26,8 @@ IMPLEMENTED_TRAPS = frozenset({"10", "21", "27", "55", "61", "71", "89", "109", 
 
 
 def _normalise_roots(allowed_roots: list[str] | None) -> list[Path] | None:
-    if not allowed_roots:
+    # None means unrestricted; an explicit empty list allows nothing.
+    if allowed_roots is None:
         return None
     return [Path(root).resolve(strict=True) for root in allowed_roots]
 

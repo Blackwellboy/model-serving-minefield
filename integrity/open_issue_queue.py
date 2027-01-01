@@ -21,6 +21,7 @@ DEFAULT_REPO = "Blackwellboy/model-serving-minefield"
 SECTION_RE = re.compile(
     r"(?ms)^### (Q\d+)\.[^\n]*\n(?P<body>.*?)(?=^### Q\d+\.|^---\n\n## CLOSED|\Z)"
 )
+CLOSED_RE = re.compile(r"(?m)^##\s+CLOSED\b")
 
 
 def open_trap_issues(payload: object) -> list[dict]:
@@ -44,7 +45,17 @@ def open_trap_issues(payload: object) -> list[dict]:
 
 
 def queue_sections(queue_text: str) -> list[tuple[str, str]]:
-    return [(m.group(1), m.group(0)) for m in SECTION_RE.finditer(queue_text)]
+    """OPEN sections only: CRLF is normalised and nothing after ## CLOSED counts."""
+    text = queue_text.replace("\r\n", "\n")
+    closed = CLOSED_RE.search(text)
+    if closed:
+        text = text[:closed.start()]
+    return [(m.group(1), m.group(0)) for m in SECTION_RE.finditer(text)]
+
+
+def _mentions(section: str, url: str) -> bool:
+    """Exact issue URL: issues/19 must not match issues/197."""
+    return re.search(re.escape(url) + r"(?!\d)", section) is not None
 
 
 def validate_queue(payload: object, queue_text: str, repo: str = DEFAULT_REPO) -> list[str]:
@@ -55,7 +66,7 @@ def validate_queue(payload: object, queue_text: str, repo: str = DEFAULT_REPO) -
     for issue in open_trap_issues(payload):
         number = issue["number"]
         url = f"https://github.com/{repo}/issues/{number}"
-        owners = [qid for qid, section in sections if url in section]
+        owners = [qid for qid, section in sections if _mentions(section, url)]
         if not owners:
             findings.append(
                 f"open [trap] issue #{number} is not represented in registry/OPEN_TRAP_ISSUES.md"

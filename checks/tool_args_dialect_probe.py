@@ -91,9 +91,28 @@ def evaluate_renders(renders):
     return (BLOCKING if blocking else OK), lines
 
 
+def _sandboxed_env():
+    """A template file is untrusted input: render it only in jinja2's immutable
+    sandbox, with the helpers Hugging Face chat templates expect, so a valid
+    template does not fail on a missing helper and read as a Trap 43 finding."""
+    from jinja2 import TemplateError
+    from jinja2.ext import loopcontrols
+    from jinja2.sandbox import ImmutableSandboxedEnvironment
+
+    def raise_exception(message):
+        raise TemplateError(str(message))
+
+    env = ImmutableSandboxedEnvironment(trim_blocks=True, lstrip_blocks=True,
+                                        extensions=[loopcontrols])
+    env.filters["tojson"] = lambda v, indent=None, **_: json.dumps(
+        v, ensure_ascii=False, indent=indent)
+    env.globals["raise_exception"] = raise_exception
+    env.globals["strftime_now"] = lambda fmt: "2026-01-01"
+    return env
+
+
 def render_with(template_src, arguments):
-    from jinja2 import Environment
-    env = Environment(trim_blocks=True, lstrip_blocks=True)
+    env = _sandboxed_env()
     tmpl = env.from_string(template_src)
     return tmpl.render(messages=replay_messages(arguments), tools=[TOOL],
                        add_generation_prompt=True)
@@ -159,11 +178,27 @@ def check_live(base_url, model, timeout):
         print("                 finish_reason=stop with no call: a dropped </think>)")
         blocking = True
 
-    for label, args in (("replay obj ", ARGS_OBJ), ("replay str ", ARGS_STR)):
+    # The spec-shaped replay (string arguments) goes first. The object-arguments
+    # replay is off-spec, so a server that rejects it with a 4xx is not a finding
+    # and must not stop the string replay from being tested.
+    for label, args in (("replay str ", ARGS_STR), ("replay obj ", ARGS_OBJ)):
         body = {"model": model, "messages": replay_messages(args), "tools": [TOOL],
                 "tool_choice": "auto", "max_tokens": 4096, "temperature": 0}
         try:
             d = _post(base_url, body, timeout)
+        except urllib.error.HTTPError as exc:
+            code = exc.code
+            if code in (401, 403, 408, 429) or code >= 500:
+                print(f"  {label}: http {code}, not a template verdict", file=sys.stderr)
+                return UNREACHABLE
+            if args is ARGS_OBJ:
+                print(f"  {label}: rejected with http {code} (off-spec object "
+                      f"arguments; not a finding)")
+                continue
+            print(f"  {label}: BLOCKING http {code} on spec-shaped string arguments")
+            inspected += 1
+            blocking = True
+            continue
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             print(f"  {label}: endpoint unreachable: {exc}", file=sys.stderr)
             return UNREACHABLE

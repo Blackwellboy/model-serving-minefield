@@ -60,9 +60,11 @@ def evaluate(alignments, n_ours, n_ref):
     shift, mean = max(alignments.items(), key=lambda kv: kv[1])
     if mean >= 0.99:
         lines += ["",
-                  f"  ok: ours[L] to ref[L{shift:+d}] is the correct alignment (mean cos {mean:.4f}).",
-                  "  Fix the HARNESS, not the model. Apply your final norm before comparing your",
-                  "  last layer to the reference's final entry."]
+                  f"  ok: ours[L] to ref[L{shift:+d}] is the correct alignment (mean cos {mean:.4f})."]
+        if shift != 0:
+            lines += ["  The index offset is in the comparison: fix the HARNESS, not the model.",
+                      "  Apply your final norm before comparing your last layer to the",
+                      "  reference's final entry."]
         return OK, lines
     lines += ["",
               f"  BLOCKING: best alignment only reaches mean cosine {mean:.4f}.",

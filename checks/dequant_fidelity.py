@@ -21,6 +21,7 @@ Usage:
 """
 import argparse
 import json
+import math
 import re
 import sys
 import urllib.error
@@ -49,7 +50,16 @@ def evaluate_cosines(per_tensor, threshold):
         return NOTHING_INSPECTED, [
             "  compared 0 tensors: nothing was inspected, so this is not a pass.",
             "  (shape mismatch or non-2D everywhere is itself the wrong-layout signature)"]
-    p01, name = min(per_tensor, key=lambda t: t[1])[1], min(per_tensor, key=lambda t: t[1])[0]
+    bad = [n for n, c in per_tensor
+           if isinstance(c, bool) or not isinstance(c, (int, float)) or not math.isfinite(c)]
+    if bad:
+        # NaN compares False against any threshold and min() can skip it, so a
+        # non-finite cosine has to be caught before the comparison.
+        return BLOCKING, [f"  tensors compared           : {len(per_tensor)}",
+                          f"  non-finite cosine on {len(bad)} tensor(s), e.g. [{bad[0]}]",
+                          "",
+                          "  BLOCKING: a NaN or infinite cosine is a broken dequant, not a pass."]
+    name, p01 = min(per_tensor, key=lambda t: t[1])
     lines = [f"  tensors compared           : {len(per_tensor)}",
              f"  worst per-row cosine (p01) : {p01:.4f}   [{name}]"]
     if p01 < threshold:
