@@ -148,3 +148,22 @@ A shared-prefix reuse probe initially measured zero reuse on two TensorFold vers
 This is the same run-order trap at a server-state level. A probe that looks read-only to the researcher can populate or evict exactly the cache/prefix state the next probe is trying to measure.
 
 **Extra check.** For cache and prefix-reuse experiments, record or reset retained state before the first measured request. Either use a fresh server, an explicit cache reset, or a counterbalanced order. "Same boot" is not a neutral control when earlier probes mutate server residency.
+
+
+## Added 2026-12-27: a clock limit or a cooler machine can be the whole speedup
+
+**Status of this addendum: measured here, raw not published. Found by Blackwellboy.**
+
+Two machines of the same model ran at different GPU clocks: one was limited to 2,000
+MHz after freezes, the others reached about 2,400 to 2,500 MHz under load. The same
+instructions took 27% longer on the limited one. Another win that we had credited to
+a change was only a cooler machine.
+
+**Extra check.** Log GPU clock and temperature during every arm:
+
+```bash
+nvidia-smi --query-gpu=timestamp,clocks.sm,temperature.gpu,power.draw --format=csv -l 5
+```
+
+Compare arms only on the same machine, at the same clock limit and a similar
+temperature, in the order old, new, new, old.

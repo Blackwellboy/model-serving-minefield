@@ -128,3 +128,17 @@ A custom concurrency probe summed each stream's decode rate after subtracting th
 The repository's own Trap 135 preflight had the same blind spot in a different form: it compared every level only with C1, so a server that genuinely scaled C1→C2 and then saturated C2→C4 could pass. PR #182 changed the checker to compare every usable concurrency-level pair and added the issue's measured C1/C2/C4 shape as a regression.
 
 **Extra rule.** Aggregate throughput is total completed tokens divided by the batch wall-clock span. Never define it as a sum of per-request rates that omit queue wait.
+
+
+## Added 2026-09-15: with one slot, a healthy server can look dead
+
+**Status of this addendum: measured here, raw not published. Found by Blackwellboy.**
+
+A vLLM server ran with `max_num_seqs=1`. One long generation held the only slot. A
+second client connected, received no chunk and looked hung, while `/health` stayed
+green. Closing the first client did not free the slot at once: the request went on for
+about 40 seconds, until it finished by itself.
+
+**Extra check.** Start one long request, open a second stream, and read the numbers of
+running and waiting requests from the server's metrics. Then close the first client and
+time how long its slot stays busy.

@@ -10,8 +10,7 @@ more than one stack. Everything else in the registry is Extended, which means
 useful and specific rather than lesser: an Extended entry is exactly what you
 want the moment you are in it.
 
-The [playbooks](playbooks/) sequence these into the four jobs people arrive
-with. This page is the reading list.
+The [playbooks](playbooks/) sequence these into the jobs people arrive with. This page is the reading list.
 
 | Entry | Status | Why it is Core |
 |---|---|---|

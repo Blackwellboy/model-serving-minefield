@@ -304,6 +304,23 @@ Separate `PROBLEM`, `OK`, `INCONCLUSIVE`, and `UNKNOWN`. CLEAN applies only to t
 - 170: The same prompt sent five times, one at a time, at temperature 0 with a fixed seed returns five completions with different wording and lengths. Every answer is correct, so an outcome check passes. Anything that replays or hashes output fails. Prompts of 3 and 19 tokens gave one hash in every arm, so a quick test looks clean. | Arm (long generation, 5 requests) | Distinct completions | Completion tokens | |---|---|---| | Model card recipe: EAGLE, float16 Mamba state, stochastic rounding | 5 | 183, 193, 198, 221, 243 | | Stochastic rounding off | 5 | 216, 217, 228, 232, 235 | | Stochastic rounding and speculation off | 5 | 191, 200, 209, 233, 236 | | vLLM nightly, same checkpoint, MTP | 1 | one length |
 - 171: The serve container does not start, or does not pick up its chat template, although both host paths exist and the template file is fine. The same command works with another checkpoint.
 - 172: You send the same prompt several times at a temperature above 0 to take a median, a vote or the best of n. Every reply is byte-identical, so the extra draws add nothing. Every request returns HTTP 200 and nothing in the response says so. | 30 prompts, temperature 0.6, topp 0.95, no seed, 3 draws | Identical | |---|---| | Reply text | 30 of 30 | | Completion tokens | 30 of 30 | | Reasoning length | 30 of 30 | With a different seed per draw, item totals differed on 29 of 29, 25 of 29 and 27 of 29 pairs.
+- 173: An offline replay of one layer promises a large accuracy gain. The same change in the real engine shows nothing. | | Offline replay, first layer | Whole model | |---|---|---| | Change in error | 34% less | 1.4% less, 95% interval 10% less to 8% more | | Needed to be worth shipping | | 20% less |
+- 174: A kernel returns plausible but wrong numbers for some shapes or bit widths and nothing raises. The output is whatever the buffer held before.
+- 175: A client sees fewer tokens per second than the engine reports. Each step takes 6 to 16 ms longer than the sum of the engine's own parts. | 12 fixed questions, temperature 0, one request at a time | tok/s | |---|---| | Server pause of 4 ms between tokens | 29.5 | | Pause off | 32.3 (+9.5%) |
+- 176: You stop one engine and start another on a unified-memory machine. The second one runs out of GPU memory late in its load, in our case at the vision part, although the memory looked free. A related sign: a feature that switches on only when enough memory is free never switches on.
+- 177: A kernel is clearly faster by itself. You add up the saving over all calls and expect a faster model. The full step hardly moves. Over 13 changes with a predicted saving in milliseconds, 0 to 20% of the prediction arrived. The median was about 0.
+- 178: At temperature 0 the same prompt gives one answer when it is alone and another when other requests run beside it. With one shortcut, 0 or 1 of 20 repeats matched.
+- 179: The first prompts after a start, or after other work on the machine, decode at a half to a third of the usual speed. Nothing is logged. The same prompt is fast a moment later. | Fresh prompts, two rounds | Code | Prose | |---|---|---| | Table not in memory | 244 tok/s | 164 tok/s | | Table in memory | 717 tok/s | 368 tok/s |
+- 180: A new attention kernel passes its gate with 100% agreement. In service it picks other tokens than the exact kernel. | Same kernel, compared with the exact one | Next tokens changed | |---|---| | Gate: 320 positions, short single prompts | 0 | | 24 texts at once | 4.88% | | Long documents | 3.70% | | Short documents, many positions | 5.79% | Two exact kernels compared with each other changed 0.
+- 181: An assistant follows its instructions in a short chat and starts to slip once the chat is hundreds of thousands of tokens long. The slips are small: a wrong number of bullets, a missing separator. No reply dropped the rules altogether. | 12 rules given at the start; replies of 48 that broke one | Setup A | Setup B | |---|---|---| | Short chat | 0 | 4 | | 197K tokens | 1 | 8 | | 197K tokens, rules repeated | 0 | 0 | | 432K tokens | 7 | not run | | 432K tokens, rules repeated | 1 | not run | The limits were written down before the run (one-sided Fisher tests). Setup A was worse at 432K than in a short chat (p = 0.006) and not at 197K (p = 0.5). Setup B was
+- 182: The server accepts its slot setting and starts. Short load tests pass. With long chats, memory runs down and the run stops well before all slots are used. | 24 slots, 8 users, 60 chats | Chats finished | Lowest free memory | |---|---|---| | Before the fix | stopped after 16 | 1,518 MiB | | After the fix | 60 | 3,029 MiB |
+- 183: You publish an image, or start a second server, from the configuration you benchmarked. The resolved configuration has the same hash. The speed or the behaviour is different, or clients get HTTP 401 while /health still returns 200.
+- 184: Prompts are far longer than the visible conversation. In one session the active messages held 1,153,021 characters, and 454,892 of them (39.5%) were old reasoning. The last prompt was 382,258 tokens.
+- 185: A dashboard shows that the model never thinks. The replies do contain reasoning: in one session reasoning_tokens was 0 on all 112 replies while reasoning_content was filled on 105 of them, 1,506 characters on average.
+- 186: Speculative decoding helps a lot on English and code and much less in other languages. It looks like a weak drafter. | Tokens the drafter could not propose | Other languages | Code | Prose | |---|---|---|---| | Short list (token ids below 32,736) | up to 41% | 3% | 6% | | List chosen by real use | about 20% | 1% | 1% |
+- 187: The start-up check prints PASS. The reply never gave the answer. One reply that passed was a model repeating "We need answer user's request exactly ..." until it hit the token limit.
+- 188: A table says "1,024 in, 1,024 out". The replies stopped on their own after 52, 53 and 53 tokens. The speed is then compared with a test that really wrote 1,024 tokens.
+- 189: An agent prints "continuation 1/4, 2/4 ..." and says the stream ended early. The server is healthy and the context is far from full. Raising max_tokens changes nothing.
 
 ## Canonical trap records
 
@@ -356,7 +373,7 @@ Separate `PROBLEM`, `OK`, `INCONCLUSIVE`, and `UNKNOWN`. CLEAN applies only to t
 - Named conditions: A 12h production soak on Laguna S 2.1 NVFP4 / vLLM, plus the 3.25bpw EXL3-hybrid lane, plus @quantumleap68's independent client and serving pair. The rendering half is also reproduced by @Defilan on llama.cpp (Laguna S 2.1 Q4KM, Vulkan on gfx1151, deterministic via /apply-template): three prior content-only turns render as three empty think blocks, byte for byte; behavioral suppression on that stack is under test. Four independent testers characterized this model and all four missed it, because every check anyone ran was request-shaped: correct kwargs, correct response parsing, correct field names. Nobody dumped the assembled prompt at turn N. Template mechanism confirmed cross-family on Qwen 3.6 (llama.cpp b9193); preservation kwarg absent on Qwen 3.5 (llama.cpp b9066).
 - Structured applicability: `{"concurrency_regime": [], "context_regime": [], "device_class": [], "exact_checkpoint": ["laguna s 2.1 nvfp4 vllm", "laguna s 2.1 q4km", "qwen 3.5", "qwen 3.6"], "failure_stage": [], "gpu_architecture": [], "model_family": ["laguna", "qwen 3.5", "qwen 3.6"], "node_count": [], "operating_system": [], "parallelism": [], "quantization": ["nvfp4"], "serving_stack": ["llama.cpp", "vllm"], "stack_version": ["2.1", "b9066", "b9193"], "topology": []}`
 - Source: `traps/template/04-history-reasoning-stripping.md`
-- Related traps: 06, 20, 25, 30, 42
+- Related traps: 06, 20, 25, 30, 42, 184
 - Unknown/limits: No additional limitation is stated; absence is not safety.
 
 ### Trap 05: a scoring detail silently flips a verdict
@@ -2541,6 +2558,227 @@ Separate `PROBLEM`, `OK`, `INCONCLUSIVE`, and `UNKNOWN`. CLEAN applies only to t
 - Structured applicability: `{"concurrency_regime": [], "context_regime": [], "device_class": ["dgx spark", "gb10"], "exact_checkpoint": ["qwen3.8-27b-family", "qwen3.8-27b-family nvfp4 checkpoint with a dflash2 drafter"], "failure_stage": [], "gpu_architecture": ["blackwell"], "model_family": ["qwen3.8"], "node_count": [], "operating_system": [], "parallelism": [], "quantization": ["nvfp4"], "serving_stack": [], "stack_version": [], "topology": []}`
 - Source: `traps/evaluation/172-omitted-seed-keyed-to-prompt.md`
 - Related traps: 91
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 173: an offline MoE replay chose different experts from the engine, so its predicted gain was not real
+
+- Evidence: measured here, raw not published.
+- Symptom: An offline replay of one layer promises a large accuracy gain. The same change in the real engine shows nothing. | | Offline replay, first layer | Whole model | |---|---|---| | Change in error | 34% less | 1.4% less, 95% interval 10% less to 8% more | | Needed to be worth shipping | | 20% less |
+- Mechanism: The script rebuilt the input of the first layer one mixing step too early. The router therefore saw the wrong vector and picked other experts: 38,526 of 91,080 choices differed from what the engine had picked. After the fix 905 differed, and the gain in that layer was gone. A replay that routes differently is measuring a different model, and its output still looks plausible.
+- Check: Save the expert ids the engine really chose for a few texts, then compare them with the replay, layer by layer. No GPU is needed once the ids are saved. ```python
+- Safe conditional mitigation: Record the inputs each layer receives in the running engine and feed those to the replay. Do not trust a result from one layer: run all layers before spending hardware time on the idea.
+- Named conditions: A custom MoE engine with a DeepSeek-V4.1-Flash build, 40 layers. Any offline replay, pruning study or quantization study that rebuilds layer inputs by itself can have this fault.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": [], "device_class": [], "exact_checkpoint": ["deepseek-v4.1-flash", "deepseek-v4.1-flash build"], "failure_stage": [], "gpu_architecture": [], "model_family": ["deepseek"], "node_count": [], "operating_system": [], "parallelism": [], "quantization": [], "serving_stack": [], "stack_version": [], "topology": []}`
+- Source: `traps/evaluation/173-offline-replay-chose-different-experts.md`
+- Related traps: 50
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 174: a CUDA launch that asks for too much shared memory fails, and an unchecked return value leaves old numbers in the buffer
+
+- Evidence: measured here, raw not published.
+- Symptom: A kernel returns plausible but wrong numbers for some shapes or bit widths and nothing raises. The output is whatever the buffer held before.
+- Mechanism: On the GPU we used, one block may use at most 101,376 bytes of shared memory, and its static arrays and cudaFuncAttributeMaxDynamicSharedMemorySize count together. Above that, setting the attribute fails and the launch fails too. Both report it only through their return value. Code that ignores the value goes on and reads the old buffer. There is a second limit that is about speed, not errors. One SM has only about that much shared memory for all its blocks, so two blocks run side by side on an SM only if each stays under about 51,200 bytes.
+- Check: Query the limit, then ask for more than it on purpose: You are bitten if your code carries on after that call. A second test that needs no code reading: fill the output buffer with NaN before the launch and look for NaN afterwards.
+- Safe conditional mitigation: Check the return value of every attribute call and every launch, and stop on an error. Compute the shared memory each shape needs when the kernel is chosen, not when it runs.
+- Named conditions: Hand-written CUDA kernels for quantized MoE weights on DGX Spark (GB10). Only some bit widths needed too much memory, so the same kernel was correct for the others.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": [], "device_class": ["dgx spark", "gb10"], "exact_checkpoint": [], "failure_stage": [], "gpu_architecture": ["blackwell"], "model_family": [], "node_count": [], "operating_system": [], "parallelism": [], "quantization": [], "serving_stack": [], "stack_version": [], "topology": []}`
+- Source: `traps/runtime/174-unchecked-cuda-launch-leaves-old-numbers.md`
+- Related traps: 99
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 175: the server sleeps between streamed tokens, and a benchmark of the engine alone never sees it
+
+- Evidence: measured here, raw not published.
+- Symptom: A client sees fewer tokens per second than the engine reports. Each step takes 6 to 16 ms longer than the sum of the engine's own parts. | 12 fixed questions, temperature 0, one request at a time | tok/s | |---|---| | Server pause of 4 ms between tokens | 29.5 | | Pause off | 32.3 (+9.5%) |
+- Mechanism: The server spaced out tokens so the text would appear smoothly, and it slept on the thread that also drives the engine. With speculative decoding one step yields several tokens. Every token after the first added 4 ms, and the next step waited for it. The offline benchmark has no server in it, so this stayed hidden while kernels were being tuned for 1 ms.
+- Check: Time the same prompts twice: inside the engine, and as a client reading the stream. Compare time per step, not only tokens per second. You are bitten if the client's step is longer than the engine's step by more than network time. Then look for a sleep, pacing or flush option and run again with it off.
+- Safe conditional mitigation: Turn pacing off for measurements, and move any pause to a thread that the engine does not wait for. Benchmark through the server at least once per change.
+- Named conditions: One custom engine serving Ling 3.3 on a DGX Spark (GB10). The same pattern is possible in any server that smooths, batches or writes its stream on the engine thread.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": [], "device_class": ["dgx spark", "gb10"], "exact_checkpoint": [], "failure_stage": [], "gpu_architecture": ["blackwell"], "model_family": [], "node_count": [], "operating_system": [], "parallelism": [], "quantization": [], "serving_stack": [], "stack_version": [], "topology": []}`
+- Source: `traps/runtime/175-server-sleeps-between-streamed-tokens.md`
+- Related traps: 80
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 176: on unified memory, the last engine's weight files in the page cache can starve the next engine
+
+- Evidence: measured here, raw not published.
+- Symptom: You stop one engine and start another on a unified-memory machine. The second one runs out of GPU memory late in its load, in our case at the vision part, although the memory looked free. A related sign: a feature that switches on only when enough memory is free never switches on.
+- Mechanism: The first engine's weight files are still in the Linux page cache. On unified memory that cache sits in the same pool the GPU allocates from. The GPU's "free" figure does not count cached files as free, while MemAvailable does, so two tools give two answers. Why the kernel did not give the cache back in time was not measured.
+- Check: Before the start, compare: You are at risk if Cached is tens of GiB and MemFree is less than the new engine needs, even when MemAvailable is enough. To confirm, release the old files and start again: the load should then pass.
+- Safe conditional mitigation: Release the old weight files before each start. This needs no root: In your own admission code, base the decision on MemAvailable, not on the GPU's free figure.
+- Named conditions: DGX Spark (GB10), 128 GB unified memory, a Qwen4 build started after another engine. The wrong free-memory figure was also met on Hy4.1 and Ling 3.3 builds.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": [], "device_class": ["dgx spark", "gb10"], "exact_checkpoint": ["qwen4 build started after another engine. the wrong free-memory figure was"], "failure_stage": ["load"], "gpu_architecture": ["blackwell"], "model_family": [], "node_count": [], "operating_system": [], "parallelism": [], "quantization": [], "serving_stack": [], "stack_version": [], "topology": []}`
+- Source: `traps/memory/176-page-cache-of-last-engine-starves-the-next.md`
+- Related traps: 13, 81
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 177: a kernel benchmark saves milliseconds that the full step never shows
+
+- Evidence: measured here, raw not published.
+- Symptom: A kernel is clearly faster by itself. You add up the saving over all calls and expect a faster model. The full step hardly moves. Over 13 changes with a predicted saving in milliseconds, 0 to 20% of the prediction arrived. The median was about 0.
+- Mechanism: The kernel was not what the step was waiting for. One loop took 6.4 ns alone for a small tile of weights and 21 to 24 ns for the same work inside the whole kernel; the rest was waiting for memory. Making the 6.4 ns shorter cannot remove the wait.
+- Check: Measure the same change twice: the kernel alone, and the whole step through the server, in the order old, new, new, old on the same prompts. Divide the real saving by the predicted one and keep that number for every change. You are bitten if the ratio stays near zero.
+- Safe conditional mitigation: Use the kernel benchmark to reject ideas, not to accept them. Before writing a kernel, work out how many bytes it stops reading per token: on a bandwidth-limited machine that bounds the gain. Scale predictions by your own past ratio.
+- Named conditions: Custom CUDA kernels for quantized MoE models on DGX Spark (GB10), where decode is limited by memory bandwidth. The size of the gap will differ elsewhere, and some savings do arrive in full.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": [], "device_class": ["dgx spark", "gb10"], "exact_checkpoint": [], "failure_stage": ["decode"], "gpu_architecture": ["blackwell"], "model_family": [], "node_count": [], "operating_system": [], "parallelism": [], "quantization": [], "serving_stack": [], "stack_version": [], "topology": []}`
+- Source: `traps/evaluation/177-kernel-saving-does-not-reach-the-step.md`
+- Related traps: 102
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 178: a shortcut that looks at other rows in the batch makes an answer depend on who else is being served
+
+- Evidence: measured here, raw not published.
+- Symptom: At temperature 0 the same prompt gives one answer when it is alone and another when other requests run beside it. With one shortcut, 0 or 1 of 20 repeats matched.
+- Mechanism: The engine skipped or regrouped MoE expert work to save time, and the decision used the other rows of the batch. So the arithmetic for your request changed with its neighbours. A rule that read only the token's own row did not do this. A milder form keeps the same experts but sums them in another order depending on how many rows share an expert. We saw differences up to 0.9% of a row's largest value, enough to flip a close choice of token.
+- Check: Send one prompt 20 times alone, then 20 times while seven other prompts run, at temperature 0. Hash the replies. Repeat with the shortcut off. You are bitten if the shortcut on gives clearly more distinct replies than the shortcut off.
+- Safe conditional mitigation: Decide per row, from that row's own values. Keep a switch that turns the shortcut off, and use it for evaluations and for anything that must repeat.
+- Named conditions: A custom MoE engine. Any server that prunes, caches or regroups work per batch can do this. It is separate from the ordinary rounding differences that batching causes.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": [], "device_class": [], "exact_checkpoint": [], "failure_stage": [], "gpu_architecture": [], "model_family": [], "node_count": [], "operating_system": [], "parallelism": [], "quantization": [], "serving_stack": [], "stack_version": [], "topology": []}`
+- Source: `traps/runtime/178-approximation-reads-other-rows-in-the-batch.md`
+- Related traps: 91
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 179: a model reads a 19 GB lookup table from disk on every token, and speed halves when the page cache drops it
+
+- Evidence: measured here, raw not published.
+- Symptom: The first prompts after a start, or after other work on the machine, decode at a half to a third of the usual speed. Nothing is logged. The same prompt is fast a moment later. | Fresh prompts, two rounds | Code | Prose | |---|---|---| | Table not in memory | 244 tok/s | 164 tok/s | | Table in memory | 717 tok/s | 368 tok/s |
+- Mechanism: The model has a per-layer n-gram embedding table of about 19 GB. It stays on disk and is read through the page cache for every token. While the pages are in memory this costs little. When something else pushes them out, every token waits for the disk. That eviction is the cause was inferred from the two arms; it was not traced.
+- Check: See how much of the files is resident, for example with vmtouch, or compare the first and second run of a fresh prompt. You are bitten if the second run is about twice as fast and the table files are not fully resident before the first.
+- Safe conditional mitigation: Keep the files on a local disk and leave enough free memory to hold them. Read them once before the first request, and again every few minutes if other work shares the machine. Never quote a speed without saying whether the table was warm.
+- Named conditions: Qwen4-35B-A3B NVFP4 on an RTX 5090 with an engine that leaves the table on disk. Applies to any engine that memory-maps a large embedding, n-gram or expert table. Over a network share the same model ran at about 40% speed.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": [], "device_class": ["5090", "rtx 5090"], "exact_checkpoint": ["qwen4-35b-a3b", "qwen4-35b-a3b nvfp4 on an rtx 5090 with an engine that leaves the table on"], "failure_stage": ["decode"], "gpu_architecture": ["blackwell"], "model_family": [], "node_count": [], "operating_system": [], "parallelism": [], "quantization": ["nvfp4"], "serving_stack": [], "stack_version": [], "topology": []}`
+- Source: `traps/runtime/179-lookup-table-read-through-page-cache.md`
+- Related traps: 54
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 180: a quality gate of short single prompts passes a kernel that changes answers on long or batched ones
+
+- Evidence: measured here, raw not published.
+- Symptom: A new attention kernel passes its gate with 100% agreement. In service it picks other tokens than the exact kernel. | Same kernel, compared with the exact one | Next tokens changed | |---|---| | Gate: 320 positions, short single prompts | 0 | | 24 texts at once | 4.88% | | Long documents | 3.70% | | Short documents, many positions | 5.79% | Two exact kernels compared with each other changed 0.
+- Mechanism: The gate never ran the shapes where the kernel takes its approximate path. In this case the change did no measurable harm: the next token was right 80.23% of the time against 80.24% on long documents. The trap is that the gate reported "identical", and nobody knew otherwise until the second test.
+- Check: Take a few thousand positions of real text. Compare the top next token of the new and the old kernel in three layouts: short and alone, long and alone, and many at once. Add the old kernel against itself as the control. You are bitten if the first layout agrees and one of the others does not.
+- Safe conditional mitigation: Gate on all three layouts. If the kernel does change tokens, say so and measure the accuracy with enough positions to see a loss that would matter.
+- Named conditions: A custom sparse-attention kernel with a DeepSeek-V4.1-Flash build. Applies to any kernel change that is checked only with short prompts.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": [], "device_class": [], "exact_checkpoint": ["deepseek-v4.1-flash", "deepseek-v4.1-flash build. applies to any kernel change that is checked only w"], "failure_stage": [], "gpu_architecture": [], "model_family": ["deepseek"], "node_count": [], "operating_system": [], "parallelism": [], "quantization": [], "serving_stack": [], "stack_version": [], "topology": []}`
+- Source: `traps/evaluation/180-short-single-prompt-gate-misses-batched-drift.md`
+- Related traps: 35
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 181: rules at the start of a very long chat can be broken more often, and repeating them near the end helps
+
+- Evidence: measured here, raw not published.
+- Symptom: An assistant follows its instructions in a short chat and starts to slip once the chat is hundreds of thousands of tokens long. The slips are small: a wrong number of bullets, a missing separator. No reply dropped the rules altogether. | 12 rules given at the start; replies of 48 that broke one | Setup A | Setup B | |---|---|---| | Short chat | 0 | 4 | | 197K tokens | 1 | 8 | | 197K tokens, rules repeated | 0 | 0 | | 432K tokens | 7 | not run | | 432K tokens, rules repeated | 1 | not run | The limits were written down before the run (one-sided Fisher tests). Setup A was worse at 432K than in a short chat (p = 0.006) and not at 197K (p = 0.5). Setup B was
+- Mechanism: Not established. Repeating the rules goes with fewer slips at every length tested. Whether the model could still quote the rules was not tested, and neither was repeating them in a short chat.
+- Check: Give 12 rules that a script can verify, such as a fixed ending or a forbidden word. Ask 48 questions in a short chat, 48 at your real working length, and 48 at that length with the rules repeated. Count replies that break a rule.
+- Safe conditional mitigation: Repeat the standing instructions close to the newest message. Ours took 138 tokens. Do not use a needle test as proof that instructions still hold.
+- Named conditions: Two DeepSeek-V4.1-Flash builds on two custom engines, thinking off, temperature 0 and 1. The filler was made-up log lines.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": ["197k tokens", "432k tokens"], "device_class": [], "exact_checkpoint": ["deepseek-v4.1-flash", "deepseek-v4.1-flash builds on two custom engines"], "failure_stage": [], "gpu_architecture": [], "model_family": ["deepseek"], "node_count": [], "operating_system": [], "parallelism": [], "quantization": [], "serving_stack": [], "stack_version": [], "topology": []}`
+- Source: `traps/evaluation/181-rules-at-the-start-of-a-long-chat-fade.md`
+- Related traps: 55, 61
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 182: 24 configured slots do not mean 24 long chats fit
+
+- Evidence: measured here, raw not published.
+- Symptom: The server accepts its slot setting and starts. Short load tests pass. With long chats, memory runs down and the run stops well before all slots are used. | 24 slots, 8 users, 60 chats | Chats finished | Lowest free memory | |---|---|---| | Before the fix | stopped after 16 | 1,518 MiB | | After the fix | 60 | 3,029 MiB |
+- Mechanism: The slot number limits how many requests are admitted. It does not reserve memory for the longest chat in every slot. In this build memory kept shrinking as new chats were added.
+- Check: Run more chats than slots, each at your real length, and record free memory on every machine every few seconds. Stop at a safe floor. You are bitten if free memory is still falling after the slots have all been used once.
+- Safe conditional mitigation: Size the cache for the chats you expect and set the slots from that. Accept a slot number only after a run in which every chat finished and the lowest free memory levelled out.
+- Named conditions: A custom MoE engine on two DGX Sparks (GB10) with a context pool of 1M tokens shared by the slots. Applies to any server whose slot or sequence count is set apart from its cache size.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": [], "device_class": ["dgx spark", "gb10"], "exact_checkpoint": [], "failure_stage": ["load"], "gpu_architecture": ["blackwell"], "model_family": [], "node_count": [], "operating_system": [], "parallelism": [], "quantization": [], "serving_stack": [], "stack_version": [], "topology": []}`
+- Source: `traps/memory/182-slot-count-is-not-capacity.md`
+- Related traps: 106
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 183: two deployments with the same config hash run different code, because the hash does not cover mounted files
+
+- Evidence: measured here, raw not published.
+- Symptom: You publish an image, or start a second server, from the configuration you benchmarked. The resolved configuration has the same hash. The speed or the behaviour is different, or clients get HTTP 401 while /health still returns 200.
+- Mechanism: The hash covered the configuration text: 18 files layered on each other. It did not cover the contents of the files that the configuration mounts over the image. In our case five mounted files differed from the live ones and two were missing. The release also lacked an option that was on in the live setup, and it required an API key on every path except /health.
+- Check: Hash the contents too, on both sides: You are bitten if the configuration hashes match and these lists do not.
+- Safe conditional mitigation: Put the digest of every mounted file into the run's identity. Measure the image you release, not the setup it came from. Send one real request with the client's own credentials as the health check.
+- Named conditions: Docker Compose with files mounted over an engine image. docker compose config resolves paths, not file contents.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": [], "device_class": [], "exact_checkpoint": [], "failure_stage": [], "gpu_architecture": [], "model_family": [], "node_count": [], "operating_system": [], "parallelism": [], "quantization": [], "serving_stack": ["docker"], "stack_version": [], "topology": []}`
+- Source: `traps/versioning/183-config-hash-ignores-mounted-files.md`
+- Related traps: 53, 127
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 184: an agent client replays all old reasoning because the model's name contains a certain word
+
+- Evidence: measured here, raw not published.
+- Symptom: Prompts are far longer than the visible conversation. In one session the active messages held 1,153,021 characters, and 454,892 of them (39.5%) were old reasoning. The last prompt was 382,258 tokens.
+- Mechanism: Some APIs reject a history whose reasoning is missing, so the client has a rule that sends it all back. It applied the rule to every model whose name contains deepseek, whatever server was behind it. Our server did not need it: the same history returned HTTP 200 with the full text, with no field, with a single space, and with one old turn missing.
+- Check: Add up the characters in reasoning_content (or reasoning) over the messages the client sends, and divide by all characters. Then send one saved history with and without old reasoning and see whether the server accepts both. You have a choice to make if the share is large and both return 200.
+- Safe conditional mitigation: Choose the rule by server, not by name. Whether to drop old reasoning is a quality question: trap 4 shows a model that stops thinking when it is removed. So test with your own tasks before you change it, and expect one full read of the prompt after the change, because the cached prefix no longer matches.
+- Named conditions: Hermes Agent with a DeepSeek-V4.1-Flash build on a local server, December 2026. Any client that chooses its history format by model name can do this.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": ["382 258 tokens"], "device_class": [], "exact_checkpoint": ["deepseek-v4.1-flash", "deepseek-v4.1-flash build on a local server"], "failure_stage": [], "gpu_architecture": [], "model_family": ["deepseek"], "node_count": [], "operating_system": [], "parallelism": [], "quantization": [], "serving_stack": [], "stack_version": [], "topology": []}`
+- Source: `traps/reasoning/184-client-replays-all-reasoning-by-model-name.md`
+- Related traps: 04, 20
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 185: usage says zero reasoning tokens while the reply contains reasoning
+
+- Evidence: measured here, raw not published.
+- Symptom: A dashboard shows that the model never thinks. The replies do contain reasoning: in one session reasoning_tokens was 0 on all 112 replies while reasoning_content was filled on 105 of them, 1,506 characters on average.
+- Mechanism: The server fills the reasoning text and leaves the counter at its default of 0. A zero looks like a measurement, where a missing field would look like a gap.
+- Check: minefield results reports it from a saved results file. By hand:
+- Safe conditional mitigation: Count the reasoning text with the model's tokenizer and use that. Treat 0 beside non-empty reasoning as "unknown". Report missing counters as missing.
+- Named conditions: A custom engine serving DeepSeek-V4.1-Flash. We did not check which other servers do this.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": [], "device_class": [], "exact_checkpoint": ["deepseek-v4.1-flash", "deepseek-v4.1-flash. we did not check which other servers do this"], "failure_stage": [], "gpu_architecture": [], "model_family": ["deepseek"], "node_count": [], "operating_system": [], "parallelism": [], "quantization": [], "serving_stack": [], "stack_version": [], "topology": []}`
+- Source: `traps/evaluation/185-reasoning-tokens-zero-while-reasoning-present.md`
+- Related traps: 158
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 186: speculative decoding is fast in English and code and slow in other languages, because the drafter's word list is cut short
+
+- Evidence: measured here, raw not published.
+- Symptom: Speculative decoding helps a lot on English and code and much less in other languages. It looks like a weak drafter. | Tokens the drafter could not propose | Other languages | Code | Prose | |---|---|---|---| | Short list (token ids below 32,736) | up to 41% | 3% | 6% | | List chosen by real use | about 20% | 1% | 1% |
+- Mechanism: To save time the drafter scores only part of the vocabulary. The list was simply the lowest token ids, plus a few already seen in the text. Tokenizers give low ids to common English pieces first, so words in many other languages fall outside. A token that is not on the list can never be proposed, so each one ends the draft.
+- Check: Tokenize real text in each language you serve and count the ids outside the list: You are bitten if one language is many times worse than English.
+- Safe conditional mitigation: Build the list from token counts over the languages and code you serve, not from the lowest ids. Report acceptance per language.
+- Named conditions: A Qwen4 drafter on an RTX 5090 with a custom engine. Look for a shortlist, a top-n vocabulary or a reduced head in any drafter.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": [], "device_class": ["5090", "rtx 5090"], "exact_checkpoint": ["qwen4 drafter on an rtx 5090 with a custom engine. look for a shortlist"], "failure_stage": [], "gpu_architecture": ["blackwell"], "model_family": [], "node_count": [], "operating_system": [], "parallelism": [], "quantization": [], "serving_stack": [], "stack_version": [], "topology": []}`
+- Source: `traps/runtime/186-drafter-word-list-excludes-other-languages.md`
+- Related traps: 111
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 187: a readiness check passes because the expected word appears in the model's reasoning
+
+- Evidence: measured here, raw not published.
+- Symptom: The start-up check prints PASS. The reply never gave the answer. One reply that passed was a model repeating "We need answer user's request exactly ..." until it hit the token limit.
+- Mechanism: The check was expected in content. The prompt said "Return exactly: WORD", so the word also turns up when the model restates the task while thinking. With a limit of 32 tokens the reply was cut before the real answer, and the reasoning had ended up in content. The search still found the word.
+- Check: Look for in content or grep in your readiness script. Then feed it a saved reply that only restates the task and ends with finish_reason: "length". You are bitten if that passes.
+- Safe conditional mitigation: Compare the final answer for equality after removing reasoning, and require finish_reason == "stop". Ask something whose answer is not in the prompt, such as a small sum, so a restated prompt cannot pass.
+- Named conditions: SGLang (lmsysorg/sglang:qwen38-27b) with a Qwen3.8-27B NVFP4 checkpoint on an RTX 5090, and a llama.cpp start-up script with the same check.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": [], "device_class": ["5090", "rtx 5090"], "exact_checkpoint": ["qwen3.8-27b", "qwen3.8-27b nvfp4 checkpoint on an rtx 5090", "qwen38-27b"], "failure_stage": [], "gpu_architecture": ["blackwell"], "model_family": ["qwen3.8"], "node_count": [], "operating_system": [], "parallelism": [], "quantization": ["nvfp4"], "serving_stack": ["llama.cpp", "sglang"], "stack_version": [], "topology": []}`
+- Source: `traps/evaluation/187-readiness-check-finds-the-answer-in-the-reasoning.md`
+- Related traps: 02, 12
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 188: a benchmark row labelled 1,024 output tokens was measured on about 50
+
+- Evidence: measured here, raw not published.
+- Symptom: A table says "1,024 in, 1,024 out". The replies stopped on their own after 52, 53 and 53 tokens. The speed is then compared with a test that really wrote 1,024 tokens.
+- Mechanism: max_tokens is a limit, not a length. The harness padded the input to 1,024 tokens around a question with a short answer, and it put the requested length in the label. With so few tokens, the first token and the last partial step weigh far more, and speculative decoding sees only one kind of text.
+- Check: Store completion_tokens and finish_reason for every request. minefield results reports files whose requested length was never reached. You are bitten if the median is well below the label.
+- Safe conditional mitigation: Force the length with the server's own option, such as ignore_eos or min_tokens, or label the row with the length that was reached. Compare only rows with the same real length.
+- Named conditions: SGLang (lmsysorg/sglang:qwen38-27b), Qwen3.8-27B NVFP4, RTX 5090. Independent of the engine: it is the harness.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": ["1 024 tokens"], "device_class": ["5090", "rtx 5090"], "exact_checkpoint": ["qwen3.8-27b", "qwen3.8-27b nvfp4", "qwen38-27b"], "failure_stage": [], "gpu_architecture": ["blackwell"], "model_family": ["qwen3.8"], "node_count": [], "operating_system": [], "parallelism": [], "quantization": ["nvfp4"], "serving_stack": ["sglang"], "stack_version": [], "topology": []}`
+- Source: `traps/evaluation/188-output-length-label-not-reached.md`
+- Related traps: 49
+- Unknown/limits: No additional limitation is stated; absence is not safety.
+
+### Trap 189: a client's stalled-stream timer kills a slow prefill, and the retries make it look like truncated output
+
+- Evidence: measured here, raw not published.
+- Symptom: An agent prints "continuation 1/4, 2/4 ..." and says the stream ended early. The server is healthy and the context is far from full. Raising max_tokens changes nothing.
+- Mechanism: The client stops a stream that is silent for 180 seconds. It used the same timer for the wait before the first token. With 36K to 41K tokens of context on a slow local server, reading the prompt took longer than that, so no chunk had arrived at all. The client then treated the empty reply as cut short and asked for a continuation, up to four times, each of which had to read the prompt again.
+- Check: Measure two times separately: until the first chunk, and the longest gap between later chunks. You are bitten if the first is longer than the client's idle limit and the killed replies have zero characters.
+- Safe conditional mitigation: Use a separate and much longer limit for the first token; we chose 900 seconds. Do not continue a reply that has no text: retry once, or report the timeout. Sending keep-alive comments during prefill also helps clients that count any bytes.
+- Named conditions: Hermes Agent 0.21.2 with a DeepSeek-V4.1 build on a local server that runs two requests at once. Any client, proxy or load balancer with one idle timer can do this.
+- Structured applicability: `{"concurrency_regime": [], "context_regime": [], "device_class": [], "exact_checkpoint": ["deepseek-v4.1", "deepseek-v4.1 build on a local server that runs two requests at once. any clie"], "failure_stage": ["load", "prefill"], "gpu_architecture": [], "model_family": ["deepseek"], "node_count": [], "operating_system": [], "parallelism": [], "quantization": [], "serving_stack": [], "stack_version": [], "topology": []}`
+- Source: `traps/runtime/189-stall-timer-kills-slow-prefill.md`
+- Related traps: 146
 - Unknown/limits: No additional limitation is stated; absence is not safety.
 
 ## Possible/unverified lead router

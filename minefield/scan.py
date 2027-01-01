@@ -116,6 +116,8 @@ def _walk(
     remaining_files: int,
     remaining_visits: int,
     seen: set[Path] | None = None,
+    notes: list[str] | None = None,
+    too_deep: list[Path] | None = None,
 ) -> tuple[list[Path], bool, int, bool]:
     """Walk a bounded number of files and directory entries.
 
@@ -124,6 +126,8 @@ def _walk(
     directory is never materialised in full.
     """
     files: list[Path] = []
+    notes = [] if notes is None else notes
+    too_deep = [] if too_deep is None else too_deep
     visits = 0
     stack = [(root, 0)]
     while stack:
@@ -134,7 +138,8 @@ def _walk(
         try:
             with os.scandir(folder) as stream:
                 raw_entries = list(islice(stream, allowance + 1))
-        except OSError:
+        except OSError as exc:
+            notes.append(f"{folder}: cannot be listed ({type(exc).__name__}); nothing in it was checked")
             continue
         entry_truncated = len(raw_entries) > allowance
         entries = [Path(entry.path) for entry in raw_entries[:allowance]]
@@ -153,8 +158,12 @@ def _walk(
                 continue
             try:
                 if resolved.is_dir():
-                    if depth < MAX_DEPTH and entry.name not in SKIP_DIRS:
+                    if entry.name in SKIP_DIRS:
+                        continue
+                    if depth < MAX_DEPTH:
                         stack.append((resolved, depth + 1))
+                    else:
+                        too_deep.append(resolved)
                 elif resolved.is_file() and (seen is None or resolved not in seen):
                     files.append(resolved)
             except OSError:
@@ -252,6 +261,8 @@ def scan(paths: list[str], allowed_roots: list[str] | None = None) -> dict[str, 
     discovered: set[Path] = set()
     file_truncated = False
     entry_truncated = False
+    too_deep: list[Path] = []
+    other_json: list[str] = []
     visited_entries = 0
     truncations: list[dict[str, Any]] = []
     accepted = 0
@@ -278,7 +289,7 @@ def scan(paths: list[str], allowed_roots: list[str] | None = None) -> dict[str, 
                 entry_truncated = True
                 break
             walked, hit_file_limit, visits, hit_entry_limit = _walk(
-                path, roots, remaining, remaining_visits, discovered
+                path, roots, remaining, remaining_visits, discovered, notes, too_deep
             )
             visited_entries += visits
             file_truncated = file_truncated or hit_file_limit
@@ -319,6 +330,12 @@ def scan(paths: list[str], allowed_roots: list[str] | None = None) -> dict[str, 
             f"scan stopped after the global {MAX_FILES}-file limit; remaining files were not checked"
         )
         truncations.append({"code": "FILE_LIMIT", "limit": MAX_FILES})
+    if too_deep:
+        notes.append(
+            f"{len(too_deep)} folder(s) lie deeper than {MAX_DEPTH} levels and were not checked, "
+            f"for example {too_deep[0]}; pass them by name to scan them"
+        )
+        truncations.append({"code": "DEPTH_LIMIT", "limit": MAX_DEPTH})
     if entry_truncated:
         notes.append(
             f"scan stopped after the global {MAX_ENTRY_VISITS}-entry visit limit; "
@@ -404,7 +421,13 @@ def scan(paths: list[str], allowed_roots: list[str] | None = None) -> dict[str, 
                 if report["findings"] or not report["notes"]:
                     scanned.append({"path": str(file), "kind": "eval results"})
                     findings += _norm_report(report, "eval results", str(file))
-                elif file_size <= MAX_FILE_BYTES:
+                    notes += [f"{file.name}: {note}" for note in report["notes"]]
+                elif file_size > MAX_FILE_BYTES:
+                    notes.append(
+                        f"{file.name}: not recognised as eval results and too large for the config check; not checked"
+                    )
+                else:
+                    other_json.append(file.name)
                     # The config detector reads the file a second time.
                     if bytes_read + file_size > MAX_TOTAL_BYTES:
                         notes.append(f"{file}: global {MAX_TOTAL_BYTES // (1024 * 1024)} MB scan budget reached; skipped")
@@ -458,6 +481,12 @@ def scan(paths: list[str], allowed_roots: list[str] | None = None) -> dict[str, 
             "additional findings were omitted"
         )
         ordered = ordered[:MAX_SCAN_FINDINGS]
+    if other_json:
+        names = ", ".join(other_json[:5]) + (", ..." if len(other_json) > 5 else "")
+        notes.append(
+            f"{len(other_json)} JSON file(s) not recognised as eval results, so no answers were checked; "
+            f"read as config only: {names}"
+        )
     return {
         "kind": "scan",
         "accepted_paths": accepted,

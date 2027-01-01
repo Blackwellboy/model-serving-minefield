@@ -6,6 +6,8 @@ import re
 from pathlib import Path
 from typing import Any, NamedTuple
 
+from .redaction import mask_credentials
+
 MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_MATCHES_PER_RULE = 8
 MAX_FINDINGS_PER_FILE = 256
@@ -47,7 +49,7 @@ RULES = tuple(Rule(*rule) for rule in (
     # Launch-command and container rules (0.2.1). Each names the setting the
     # trap entry identifies; each is advisory until the running process is
     # checked.
-    ("13", r"(?:--gpu-memory-utilization|gpu_memory_utilization)[\s=:\"']+0?\.(?:8[5-9]|9\d)\b",
+    ("13", r"(?:--gpu-memory-utilization|gpu_memory_utilization)[\s=:\"']+0?\.(?:8[5-9]|9)\d*\b",
      "requiring-runtime-confirmation",
      "A high GPU memory fraction is set. On unified-memory machines (DGX Spark/GB10, GH200, Apple) "
      "it can starve the OS; pin the KV cache in bytes instead.",
@@ -58,7 +60,8 @@ RULES = tuple(Rule(*rule) for rule in (
      "configuration-only", "mlx_lm.server --max-tokens is a per-request default, not a cap; clients can exceed it."),
     ("33", r"(?:--override-kv[^\n]*expert_used_count|--hf-overrides[^\n]*num_experts_per_tok|num_experts_per_tok\s*=\s*\d)",
      "suspicious", "The MoE active-expert count is overridden; raising it can lower accuracy with no error."),
-    ("45", r"(?:-ctk|--cache-type-k)\s+(\w+)\b[\s\S]{0,300}?(?:-ctv|--cache-type-v)\s+(?!\1\b)\w+",
+    ("45", r"(?:(?:-ctk|--cache-type-k)\s+(\w+)\b[\s\S]{0,300}?(?:-ctv|--cache-type-v)\s+(?!\1\b)\w+"
+     r"|(?:-ctv|--cache-type-v)\s+(\w+)\b[\s\S]{0,300}?(?:-ctk|--cache-type-k)\s+(?!\2\b)\w+)",
      "suspicious", "K and V cache use different quant types; unsupported pairs silently fall back to CPU "
      "unless the build enables all flash-attention quant pairs."),
     ("48", r"https?://[A-Za-z0-9-]+\.local\b",
@@ -254,7 +257,7 @@ def inspect_files(paths: list[str], allowed_roots: list[str] | None = None) -> d
                     "remaining_unknowns": ["Static text does not prove the running process used this setting."],
                     "file": str(path),
                     "line": line,
-                    "matched_signature": match.group(0)[:240],
+                    "matched_signature": mask_credentials(match.group(0))[:240],
                     "certainty": certainty,
                 })
                 rule_matches += 1

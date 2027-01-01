@@ -142,3 +142,17 @@ reasoning behavior before budgeting tokens or publishing scores.
 **Evidence.** Campaign results and the adjudicated candidate *(private evidence archived)*.
 
 *Status of this extension: measured here, raw not published.*
+
+
+## Added 2026-10-10: an unknown thinking switch can turn off the parser instead of the thinking
+
+**Status of this addendum: measured here, raw not published. Found by Blackwellboy.**
+
+On a GLM-5.3 Flash build served by vLLM, the chat template has no `enable_thinking`
+variable. Sending it, or a top-level `reasoning_effort: "none"`, did not stop the
+thinking. It did turn off the server's reasoning parser, so the raw reasoning arrived
+in `content` with a normal finish.
+
+**Extra check.** Search the template for the name of the switch before you send it.
+Then send one request with the switch off and read `content`: reasoning there means
+that only the parser was switched off.

@@ -99,3 +99,19 @@ generation-length collapse that produced the zero-truncation arm).
 who recorded truncation counts on every arm of every run and published the
 per-item JSON that makes the asymmetry checkable. Recomputation by
 Blackwellboy.
+
+
+## Added 2026-08-16: with a fixed cap, more reasoning effort can score lower
+
+**Status of this addendum: measured here, raw not published. Found by Blackwellboy.**
+
+Qwen3.8-27B NVFP4 on SGLang (`lmsysorg/sglang:qwen38-27b`), RTX 5090, 240 generations
+per token limit. With a limit of 2,048 tokens, the highest effort scored about 22
+points below the lowest effort (paired McNemar p = 0.00098 and 0.00052 on two task
+sets). Most of the failures were cut-off answers. With 4,096 tokens the highest effort
+gained about 15 points on both sets, and the share of cut-off answers fell from about
+50% to 30%. It was still cut off more often, so neither limit measures which effort is
+better.
+
+**Extra check.** Rank effort levels only at a limit where each level is cut off
+equally rarely. Until then, report the share of cut-off answers beside every score.

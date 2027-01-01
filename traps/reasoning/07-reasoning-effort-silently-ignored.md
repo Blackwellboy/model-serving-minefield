@@ -171,3 +171,16 @@ Doctor check: `reasoning_effort_switch` now reports this as
 `EFFORT_LADDER_DIVERGES_FROM_REFERENCE` from render-only arms.
 
 *Status of this addendum: reproduced here (live `/tokenize` render; raw not published).*
+
+
+## Added 2026-12-20: two effort levels can be the same level
+
+**Status of this addendum: measured here, raw not published. Found by Blackwellboy.**
+
+On a DeepSeek-V4.1-Flash build with a custom engine, leaving `reasoning_effort` out and
+sending `medium` gave the same token count on all 20 test prompts (2,478 in total),
+and `low` gave 2,448. Only `none` changed the cost: 1,269 tokens and about half the
+time. All four got 20 of 20 right; on 8 harder prompts `none` got 7 and the default 8.
+
+**Extra check.** Before you compare effort levels, run 20 prompts at temperature 0 per
+level and compare the token counts. Levels with equal counts are one arm.

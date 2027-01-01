@@ -104,3 +104,17 @@ produced no usable number, rather than reporting only the run that worked.
 Related: trap [16](16-finish-reason-is-not-a-failure-signal.md) and trap
 [31](31-leftover-oracle-reranker.md), the same class in the opposite
 direction (a harness fault that inflates rather than zeroes).
+
+
+## Added 2026-12-15: a sandbox that cannot start zeroes one category and looks like a regression
+
+**Status of this addendum: measured here, raw not published. Found by Blackwellboy.**
+
+A coding-and-reasoning set of 56 tasks gave 35 right, which looked like a clear loss.
+The sandbox that runs the code had not started, so all 16 code tasks counted as wrong.
+Scoring the saved answers again gave 51.
+
+The zero was in one category, so the total still looked plausible.
+
+**Extra check.** Before each run, let the grader score one known right and one known
+wrong answer per category. Report scores per category and look at any that is zero.

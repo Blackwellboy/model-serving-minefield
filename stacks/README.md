@@ -13,19 +13,19 @@ added to the first column.
 
 | Stack | Page | Entries naming this stack | Upstream-reported |
 |---|---|---|---|
-| vLLM | [vllm.md](vllm.md) | 52 | 3 |
-| llama.cpp and GGUF | [llama-cpp.md](llama-cpp.md) | 34 | 0 |
+| vLLM | [vllm.md](vllm.md) | 87 | 3 |
+| llama.cpp and GGUF | [llama-cpp.md](llama-cpp.md) | 39 | 0 |
 | Ollama | [ollama.md](ollama.md) | 9 | 5 |
 | mlx_lm | [mlx.md](mlx.md) | 9 | 1 |
 | HF transformers `generate()` | [hf-transformers.md](hf-transformers.md) | 7 | 0 |
-| SGLang | [sglang.md](sglang.md) | 4 | 3 |
+| SGLang | [sglang.md](sglang.md) | 13 | 3 |
 | TensorRT-LLM | [tensorrt-llm.md](tensorrt-llm.md) | 0 | 0 |
 | text-generation-inference | [text-generation-inference.md](text-generation-inference.md) | 0 | 0 |
-| TabbyAPI, ExLlamaV2/V3 | [tabbyapi.md](tabbyapi.md) | 0 | 0 |
+| TabbyAPI, ExLlamaV2/V3 | [tabbyapi.md](tabbyapi.md) | 1 | 0 |
 | LM Studio | [lm-studio.md](lm-studio.md) | 1 | 0 |
 | text-generation-webui | [text-generation-webui.md](text-generation-webui.md) | 0 | 0 |
 
-The four stacks at zero measured entries have pages that say so and then do the
+The three stacks at zero measured entries have pages that say so and then do the
 only useful thing left: name **which of our mechanism classes most likely
 apply and why**, with the measured entry each class comes from, and how a
 reader would test for them. A page saying "we have not tested this, here is
@@ -33,6 +33,9 @@ what to check" narrows a stranger's search without claiming anything. Absence
 of a page did not.
 
 ## How those counts were derived, and what they do not mean
+
+The vLLM, llama.cpp, SGLang and TabbyAPI rows were recounted on 2027-01-01; they had
+fallen behind the registry.
 
 An entry counts for a stack when the stack is named in that entry's **evidence
 surfaces**: its title, finder or status lines, its "Stacks and builds bitten"
@@ -52,9 +55,11 @@ Two honest limits on the numbers:
   an environment the C++ Jinja portability defect applies to, and that entry
   was measured on llama.cpp. Its page says so. Similarly, five entries name
   **EXL3** as a quantization format and none of them names TabbyAPI or
-  ExLlamaV2 as the server, which is why the TabbyAPI row is 0 rather than 5.
+  ExLlamaV2 as the server, so they do not count toward the TabbyAPI row. The 1
+  there is trap [156](../traps/evaluation/156-exllamav3-requeue-undercounts-output-tokens.md),
+  a contributor's measurement.
 - A low count means **nobody has reported here**, not that a stack is clean.
-  Every stack now has a page, including the four that have nothing first-party
+  Every stack now has a page, including those that have nothing first-party
   to show, because "no page" and "no entries" read identically from outside
   and mean different things. HF transformers has seven entries and not one of
   them measured here on that stack. Its page says so at the top.
@@ -64,8 +69,8 @@ Two honest limits on the numbers:
   SGLang was brought up first-party on our own hardware, and
   [CONTRIBUTING](../CONTRIBUTING.md#where-coverage-is-thin) was corrected at
   the time while this page was not. A later contributor field run now gives the
-  stack four published evidence surfaces in traps 02, 12, 77 and 141; the count is
-  of those published entries, not of the still-unpublished first-party session.
+  stack published evidence in traps 02, 12, 77 and 141, and later entries added more;
+  traps 187 and 188 come from our own runs.
 
 ## The rest of the map
 

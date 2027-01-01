@@ -20,7 +20,7 @@ this registry, and it is the most useful thing on this page:
 
 **Most of what will bite you here is already documented, on
 [llama.cpp](llama-cpp.md) and [mlx_lm](mlx.md).** Those are our two
-best-covered stacks, at 34 and 9 entries. Start there rather than here.
+best-covered stacks, at 39 and 9 entries. Start there rather than here.
 
 What LM Studio adds on top is a **second template and parser layer of its
 own**, and that layer is where a genuinely LM-Studio-specific trap would live.

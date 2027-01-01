@@ -1870,6 +1870,176 @@
    "trap": "172",
    "split": "holdout",
    "query": "self consistency voting is useless because all draws for the same prompt are byte identical on tensorfold"
+  },
+  {
+   "trap": "173",
+   "split": "tune",
+   "query": "my offline replay of one layer of a mixture of experts model predicted a big error reduction but the real engine got nothing"
+  },
+  {
+   "trap": "173",
+   "split": "holdout",
+   "query": "pruning experiment looked great when I replayed saved layer inputs offline and then the whole model showed no gain"
+  },
+  {
+   "trap": "174",
+   "split": "tune",
+   "query": "my cuda kernel returns stale results from the last call when shared memory per block is too large"
+  },
+  {
+   "trap": "174",
+   "split": "holdout",
+   "query": "wrong numbers out of a custom gpu kernel for some bit widths and no error was raised"
+  },
+  {
+   "trap": "175",
+   "split": "tune",
+   "query": "client tokens per second is lower than the engine benchmark, looks like the server sleeps between streamed tokens"
+  },
+  {
+   "trap": "175",
+   "split": "holdout",
+   "query": "every step is several ms longer when I measure through the streaming server than inside the engine"
+  },
+  {
+   "trap": "176",
+   "split": "tune",
+   "query": "second engine runs out of memory on dgx spark right after I stopped another one, memory looked free"
+  },
+  {
+   "trap": "176",
+   "split": "holdout",
+   "query": "loading a new model on unified memory fails because old weight files still sit in the page cache"
+  },
+  {
+   "trap": "177",
+   "split": "tune",
+   "query": "kernel microbenchmark got faster but the model step time did not change"
+  },
+  {
+   "trap": "177",
+   "split": "holdout",
+   "query": "I saved milliseconds in an isolated kernel test and the full model shows none of the saving"
+  },
+  {
+   "trap": "178",
+   "split": "tune",
+   "query": "temperature 0 answer changes when other requests are in the same batch because of an expert skipping shortcut"
+  },
+  {
+   "trap": "178",
+   "split": "holdout",
+   "query": "turning on the MoE pruning shortcut makes one user's output depend on the other users' requests"
+  },
+  {
+   "trap": "179",
+   "split": "tune",
+   "query": "decode speed is half right after a restart and then recovers, the model has a huge n-gram embedding table on disk"
+  },
+  {
+   "trap": "179",
+   "split": "holdout",
+   "query": "fresh prompts run slow until the lookup table is back in the page cache"
+  },
+  {
+   "trap": "180",
+   "split": "tune",
+   "query": "new attention kernel passed the gate with identical tokens on short prompts but differs on long documents"
+  },
+  {
+   "trap": "180",
+   "split": "holdout",
+   "query": "kernel agreement is 100 percent on single short prompts and a few percent of tokens change when many run at once"
+  },
+  {
+   "trap": "181",
+   "split": "tune",
+   "query": "assistant ignores formatting rules from the system prompt once the chat is several hundred thousand tokens long"
+  },
+  {
+   "trap": "181",
+   "split": "holdout",
+   "query": "instructions given at the beginning of a very long conversation get broken more often"
+  },
+  {
+   "trap": "182",
+   "split": "tune",
+   "query": "server configured with 24 slots runs out of memory after 16 long chats"
+  },
+  {
+   "trap": "182",
+   "split": "holdout",
+   "query": "slot count accepted at startup but long conversations exhaust memory before all slots are used"
+  },
+  {
+   "trap": "183",
+   "split": "tune",
+   "query": "two deployments have the same config hash but behave differently because mounted files differ"
+  },
+  {
+   "trap": "183",
+   "split": "holdout",
+   "query": "released docker image is slower than the live setup although the compose configuration is identical"
+  },
+  {
+   "trap": "184",
+   "split": "tune",
+   "query": "agent sends all previous reasoning back on every request and the prompt is huge because the model name contains deepseek"
+  },
+  {
+   "trap": "184",
+   "split": "holdout",
+   "query": "almost half of my agent's prompt is old reasoning_content from earlier turns"
+  },
+  {
+   "trap": "185",
+   "split": "tune",
+   "query": "usage shows reasoning_tokens 0 but reasoning_content is not empty"
+  },
+  {
+   "trap": "185",
+   "split": "holdout",
+   "query": "dashboard says the model never thinks although replies include reasoning text"
+  },
+  {
+   "trap": "186",
+   "split": "tune",
+   "query": "speculative decoding acceptance is poor for non english languages"
+  },
+  {
+   "trap": "186",
+   "split": "holdout",
+   "query": "drafter speeds up english and code but chinese and arabic text stays slow because its vocabulary list is limited"
+  },
+  {
+   "trap": "187",
+   "split": "tune",
+   "query": "readiness check passes because the expected word appears in the thinking text"
+  },
+  {
+   "trap": "187",
+   "split": "holdout",
+   "query": "smoke test says PASS but the model only repeated my instruction and never answered"
+  },
+  {
+   "trap": "188",
+   "split": "tune",
+   "query": "benchmark says 1024 output tokens but completions stopped after about 50"
+  },
+  {
+   "trap": "188",
+   "split": "holdout",
+   "query": "throughput row labelled with an output length that the replies never reached"
+  },
+  {
+   "trap": "189",
+   "split": "tune",
+   "query": "client idle timeout of 180 seconds kills the request before the first token on long prompts"
+  },
+  {
+   "trap": "189",
+   "split": "holdout",
+   "query": "agent keeps printing continuation 1/4 2/4 and says stream ended early while the server is still doing prefill"
   }
  ],
  "negatives": {

@@ -255,14 +255,14 @@ def _checks(render: _Renderer, source: str) -> tuple[list[dict[str, Any]], list[
     def default_system() -> None:
         bare = render([_u(USER1)])
         prose = _prose_before(bare, USER1)
-        if sum(ch.isalpha() for ch in prose) < 40:
+        if sum(ch.isalpha() for ch in prose) < 12:
             return
         findings.append(_finding(
             "83", "The template writes its own system prompt when the request sends none, so a "
             "'no system prompt' run is not one.", prose[:160]))
         with_sys = render([{"role": "system", "content": SYS}, _u(USER1)])
         sample = prose[:40]
-        if sample and sample not in " ".join(with_sys.split()):
+        if sample and sample not in _prose_before(with_sys, USER1):
             findings.append(_finding(
                 "30", "Sending any system prompt removes that built-in default entirely, so every "
                 "system-prompt condition also changes the model's default identity.", sample))

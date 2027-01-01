@@ -65,3 +65,18 @@ template for a tool-calling model.
 A newly onboarded vLLM Qwen-family lane was launched with auto tool choice enabled but without a tool-call parser. On that build the failure did not silently fall back to prose: the request was rejected with HTTP 400 and an error explicitly requiring both auto tool choice and a parser.
 
 That is the same configuration class with a different surface. A loud 400 naming the missing parser is not a separate model capability failure. Treat it as the favorable version of this trap: fix the serving parser configuration, then re-run the tool-use control before scoring the model.
+
+
+## Added 2026-08-14: the model's own tool markup can arrive as plain text
+
+**Status of this addendum: measured here, raw not published. Found by Blackwellboy.**
+
+DeepSeek-V4-Flash on vLLM `0.25.2.dev0+g752a3a504.d20260714`, two DGX Sparks, through
+an agent client: the model wrote its native tool markup into the reply. The client saw
+text, ran nothing, and the model then tried to repair the markup in more text. The raw
+endpoint was not tested separately, so whether the server or the client lost the call
+is not settled.
+
+**Extra check.** Send the same tool request to the server directly and through the
+client, with and without streaming. Markup in `content` with no `tool_calls` from the
+server itself means that the server needs the parser for this model.

@@ -15,7 +15,7 @@ ASSIGNMENT_PATTERNS = (
             (?P<prefix>(?:"authorization"|'authorization'|authorization)\s*[:=]\s*)
             (?:"(?P<double>(?:\\.|[^"\\])*)"
               |'(?P<single>(?:\\.|[^'\\])*)'
-              |(?P<bare>(?:bearer\s+)?[^\s,;}\]]+))
+              |(?P<bare>(?:(?:bearer|basic|digest|negotiate|token)\s+)?[^\s,;}\]]+))
             """
         ),
     ),
@@ -31,7 +31,7 @@ ASSIGNMENT_PATTERNS = (
             )
             (?:"(?P<double>(?:\\.|[^"\\])*)"
               |'(?P<single>(?:\\.|[^'\\])*)'
-              |(?P<bare>[^\s,;}\]]+))
+              |(?P<bare>(?:(?:bearer|basic|digest|negotiate|token)\s+)?[^\s,;}\]]+))
             """
         ),
     ),
@@ -48,6 +48,23 @@ ASSIGNMENT_PATTERNS = (
         ),
     ),
 )
+
+# "--api-key VALUE" has no "=" or ":", so the assignment patterns never see it.
+# The flag must end in the secret word: --max-tokens and --token-budget stay.
+CREDENTIAL_FLAG = re.compile(
+    r"""(?ix)(?P<prefix>(?<![\w-])--?(?:[a-z0-9]+[-_])*(?:api[-_]?key|token|secret|password|passwd)(?:\s+|=))
+    (?:"[^"\n]*"|'[^'\n]*'|(?!-)[^\s"']+)"""
+)
+
+
+def mask_credentials(text: str) -> str:
+    """Mask credentials only, and leave everything else readable."""
+    text = CREDENTIAL_FLAG.sub(lambda m: m.group("prefix") + "<REDACTED:api-key>", text)
+    return re.sub(
+        r"(?i)((?:api[_-]?key|token|secret|password)\s*[:=]\s*|\bbearer\s+)(?!<REDACTED)[^\s,;}\]]+",
+        r"\1<REDACTED:api-key>", text,
+    )
+
 
 PATTERNS = (
     ("bearer", re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{8,}")),
@@ -72,6 +89,11 @@ def redact_text(text: str) -> tuple[str, list[dict[str, Any]]]:
     result = re.sub("[\u200b\u200c\u200d\u2060\ufeff]", "", result)
     if result != text:
         report.append({"kind": "unicode-normalization", "count": 1})
+    result, flags = CREDENTIAL_FLAG.subn(
+        lambda m: m.group("prefix") + "<REDACTED:api-key>", result
+    )
+    if flags:
+        report.append({"kind": "credential-flag", "count": flags})
     for label, pattern in ASSIGNMENT_PATTERNS:
         count = 0
 
@@ -138,10 +160,14 @@ def redact_value(value: Any) -> tuple[Any, list[dict[str, Any]]]:
             normalized_key = re.sub(
                 "[\u200b\u200c\u200d\u2060\ufeff]", "", normalized_key
             )
-            if re.search(
-                r"(?i)(token|secret|password|authorization|cookie|api.?key)",
-                normalized_key,
-            ):
+            is_count = re.search(r"(?i)tokens(?:$|_)", normalized_key) and isinstance(item, (int, float))
+            secret = re.search(
+                r"(?i)(token|secret|password|authorization|cookie|api.?key)", normalized_key
+            ) and not is_count
+            identity = isinstance(item, str) and re.fullmatch(
+                r"(?i)(?:user|host)(?:_?name)?", normalized_key
+            )
+            if secret or identity:
                 output[key] = "<REDACTED:secret-field>"
                 reports.append({"kind": "secret-field", "count": 1})
             else:
