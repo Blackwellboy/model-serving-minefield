@@ -80,6 +80,11 @@ were closed by a staleness bot while a maintainer reproduction and a
 | [U36, prefix caching can be configured on while the reported hit path stays at zero](U36-vllm-prefix-cache-enabled-zero-hits-kpooltailmanager.md) | vLLM / GLM-5.3-Flash / GB10 | none | open |
 | [U37, ModelOpt NVFP4 can emit invalid byte-token sequences while a compressed-tensors control stays clean](U37-vllm-modelopt-nvfp4-invalid-byte-token-output.md) | vLLM / GLM-5.3-Flash / Blackwell | none | open |
 | [U38, systemd daemon-reload can revoke GPU device access from a live Docker container](U38-docker-systemd-daemon-reload-revokes-gpu-devices.md) | Docker / NVIDIA Container Toolkit / systemd cgroups | maintainer responded | open |
+| [U39, a FlashInfer FP8 kernel can return a wrong block when other GPU work runs at the same time](U39-flashinfer-gemm-refill-race-with-second-stream.md) | FlashInfer / Blackwell | none | open |
+| [U40, greedy answers of an NVFP4 MoE model change from one restart to the next](U40-vllm-nvfp4-moe-answers-change-across-restarts.md) | vLLM / FlashInfer / GB10 | none | open |
+| [U41, the fast FP16 decode kernel returned wrong blocks on an RTX 5090](U41-gptqmodel-fp16-gemv-wrong-on-rtx-5090.md) | GPTQModel / EXL3 | maintainer confirmed | closed, fixed |
+| [U42, mounted folders can be empty after a cold start of Docker Desktop on Windows](U42-docker-desktop-cold-start-empty-bind-mounts.md) | Docker Desktop / WSL2 | none | open |
+| [U43, prefill padding can shift token probabilities on Gated DeltaNet models](U43-sglang-prefill-padding-shifts-probabilities-on-gated-deltanet.md) | SGLang / CUDA graphs | maintainer responded | open |
 
 ## Where these came from, and what did not survive
 
@@ -130,3 +135,7 @@ and retractions, and record resolution state before promoting anything here.
 
 
 U38 came from a 2026-09-24 re-read of MiaAI-Lab issue #216 after **@zlylong** closed the earlier **@johnymoo** systemd-cgroup hypothesis with a controlled vulnerable-versus-mitigated `daemon-reload` A/B on 2x DGX Spark. NVIDIA Container Toolkit documentation independently describes the same failure class. The registry has not reproduced it, so it remains in the upstream-reported tier rather than receiving a canonical trap number.
+
+U39-U43 came from a review on 2027-01-01 of public reports that we had noted while
+watching engines. Each was read in a saved copy of the page; the date of the copy is in
+the entry, so check the page for changes since. None has been reproduced here.

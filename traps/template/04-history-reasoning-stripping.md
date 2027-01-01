@@ -221,3 +221,14 @@ reproduction and 262K serving context: Blackwellboy.
 
 *Status of this addendum: reproduced here (runnable public template check;
 token inflation figures first-party measured).*
+
+
+## Added 2026-08-15: what one old reasoning block costs in the prompt
+
+**Status of this addendum: measured here, raw not published. Found by Blackwellboy.**
+
+Qwen3.8-27B NVFP4 with its original template: a history with one reasoning block of
+about 4,800 characters rendered to 1,679 prompt tokens when reasoning is kept and to 65
+when it is dropped. Plan for that cost when you keep reasoning in long chats.
+[Trap 184](../reasoning/184-client-replays-all-reasoning-by-model-name.md) is a client
+that kept all of it without being asked.

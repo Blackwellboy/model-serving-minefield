@@ -19,7 +19,9 @@ from typing import Any
 MAX_RESULTS_BYTES = 64 * 1024 * 1024
 MAX_RECORDS = 200_000
 
-IMPLEMENTED_TRAPS = frozenset({"12", "16", "36", "37", "42", "64", "137", "149", "155", "156", "158"})
+IMPLEMENTED_TRAPS = frozenset(
+    {"12", "16", "36", "37", "42", "64", "137", "149", "155", "156", "158", "185", "188"}
+)
 
 _FINISH = ("finish_reason", "stop_reason", "done_reason")
 _CONTENT = ("content", "response", "output", "completion", "answer", "prediction", "generated_text")
@@ -36,6 +38,9 @@ def _records(path: Path) -> list[dict[str, Any]]:
         raise ValueError(f"results file is not readable: {path}") from exc
     if size > MAX_RESULTS_BYTES:
         raise ValueError(f"results file exceeds {MAX_RESULTS_BYTES} bytes: {path}")
+    if not path.is_file():
+        # A named pipe passes the size check and then blocks the read for ever.
+        raise ValueError(f"results file is not a regular file: {path}")
     try:
         text = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError) as exc:
@@ -181,6 +186,10 @@ def _usage_value(record: dict[str, Any], key: str) -> int | None:
             return usage[key]
         if isinstance(holder.get(key), int):
             return holder[key]
+        # OpenAI-shaped servers nest cached_tokens one level down.
+        details = usage.get("prompt_tokens_details") if isinstance(usage, dict) else None
+        if isinstance(details, dict) and isinstance(details.get(key), int):
+            return details[key]
     return None
 
 
@@ -189,6 +198,15 @@ def _request_max_tokens(record: dict[str, Any]) -> int | None:
     for key in ("max_tokens", "max_completion_tokens"):
         if isinstance(req.get(key), int):
             return req[key]
+    return None
+
+
+def _length_label(record: dict[str, Any]) -> int | None:
+    """The output length a benchmark row claims. max_tokens is only a limit, so it does not count."""
+    for key in ("osl", "output_len", "requested_output_len", "target_output_tokens"):
+        value = record.get(key)
+        if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+            return value
     return None
 
 
@@ -250,6 +268,7 @@ def _normalise(record: dict[str, Any]) -> dict[str, Any]:
         "prompt_tokens": _usage_value(record, "prompt_tokens"),
         "cached_tokens": _usage_value(record, "cached_tokens"),
         "max_tokens": _request_max_tokens(record),
+        "length_label": _length_label(record),
         "structured_json": _structured_json_request(record),
         "thinking_on": _thinking_on(record),
         "selector_rc": record.get("rc", record.get("return_code")),
@@ -282,6 +301,8 @@ def inspect_results(path: str | Path) -> dict[str, Any]:
         "findings": [],
         "notes": [],
     }
+    if len(rows) >= MAX_RECORDS:
+        report["notes"].append(f"only the first {MAX_RECORDS} records were read")
     findings = report["findings"]
     understood = [
         row for row in rows
@@ -371,6 +392,27 @@ def inspect_results(path: str | Path) -> dict[str, Any]:
             "156", f"{_items(len(undercount_rows))} stopped for length while reported completion_tokens "
             "were under 75% of the explicit token cap. That is inconsistent enough to retokenize returned "
             "text before trusting usage or derived tok/s."))
+
+    uncounted = [
+        row for row in understood
+        if row["reasoning_tokens"] == 0 and not _empty(row["reasoning"])
+    ]
+    if uncounted:
+        findings.append(_finding(
+            "185", f"{_items(len(uncounted))} hold reasoning text while usage reports 0 reasoning tokens. "
+            "Treat that 0 as unknown and count the reasoning text with the model's tokenizer."))
+
+    sized = [
+        row for row in understood
+        if row["length_label"] and isinstance(row["completion_tokens"], int)
+    ]
+    short_label = [row for row in sized if row["completion_tokens"] < row["length_label"] * 0.75]
+    if sized and len(short_label) * 2 > len(sized):
+        reached = sorted(row["completion_tokens"] for row in sized)
+        findings.append(_finding(
+            "188", f"{len(short_label)} of {_items(len(sized))} with an output-length label wrote less than "
+            "75% of it. Report the length that was reached, or force it, before comparing speed.",
+            evidence=f"median completion_tokens {reached[len(reached) // 2]}"))
 
     conversations: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in understood:

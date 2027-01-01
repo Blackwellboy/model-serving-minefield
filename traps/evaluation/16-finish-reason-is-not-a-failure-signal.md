@@ -76,3 +76,14 @@ source observation pending first-party reproduction.
 Pinned TensorFold source builds the final reason as `tool_calls` whenever parsed calls exist, before falling back to `length`. Current vLLM source also has paths where auto-tool parsing can rewrite the outward reason. The contributor's stored TensorFold rows did **not** contain a live example where a cap-hit and parsed tool call coincided, so this is a counting hazard rather than a promoted runtime claim.
 
 The conservative counting rule is still useful: when `max_tokens` is explicit, count a cap hit from completion-token usage **or** a `length` reason, and record prompt/window state separately. Never assume `finish_reason != length` proves the generation did not reach the requested output ceiling.
+
+
+## Added 2026-11-12: a reply that reached the limit without reporting `length`
+
+**Status of this addendum: measured here, raw not published. Found by Blackwellboy.**
+
+A measured case of the kind the previous addendum warns about. In a coding benchmark with Qwen3.8-27B,
+one of 230 replies reported exactly 16,384 completion tokens, which was the limit, with
+a finish reason other than `length`. A count of `length` alone found one capped reply;
+counting tokens found two. Reaching the limit does not prove that this tool call was
+damaged.

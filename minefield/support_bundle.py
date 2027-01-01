@@ -33,8 +33,16 @@ def _read(path: Path) -> str:
     data = resolved.read_bytes()
     if b"\x00" in data:
         raise ValueError(f"binary input refused: {path}")
+    tail = data[-MAX_TAIL_BYTES:]
+    if len(tail) < len(data):
+        # The cut can land inside a multi-byte character. UTF-8 needs at most
+        # three continuation bytes, so anything beyond that is a real error.
+        skip = 0
+        while skip < 3 and tail[skip] & 0xC0 == 0x80:
+            skip += 1
+        tail = tail[skip:]
     try:
-        return data[-MAX_TAIL_BYTES:].decode("utf-8")
+        return tail.decode("utf-8")
     except UnicodeDecodeError as exc:
         raise ValueError(f"input is not valid UTF-8 text: {path}") from exc
 

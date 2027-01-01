@@ -3,11 +3,12 @@
 **Measured here:** no (no first-party run)
 
 
-**We have measured nothing on this stack.** No entry names TabbyAPI, ExLlama,
-ExLlamaV2 or EXL2 anywhere. Absence means nobody has reported to us, not that
-the stack is clean.
+**We have measured nothing on this stack ourselves.** One entry does:
+[156](../traps/evaluation/156-exllamav3-requeue-undercounts-output-tokens.md), where a
+contributor found that long ExLlamaV3 replies report too few completion tokens through
+TabbyAPI. That is one report, not a sign that the rest is clean.
 
-**One distinction on this page matters more than the zero.** Six entries name
+**One distinction on this page matters more than the count.** Six entries name
 **EXL3**: traps
 [02](../traps/template/02-orphaned-think-close-tag.md),
 [03](../traps/reasoning/03-enable-thinking-default-drift.md),
@@ -18,8 +19,8 @@ the stack is clean.
 The first five name EXL3 as a **quantization format** in a hybrid build, served
 from a container, not as ExLlama-the-runtime behind TabbyAPI. Trap 137 is a
 contributor measurement of one native extension contract, again not a TabbyAPI
-server run. We have data about EXL3 artifacts and one extension call. We have
-none about this *server*.
+server run. We have data about EXL3 artifacts and one extension call. Only
+trap 156 is about this *server*.
 
 Reading those five as TabbyAPI coverage would be the exact error trap
 [10](../traps/quantization/10-quant-label-is-not-the-kernel-path.md) is about:

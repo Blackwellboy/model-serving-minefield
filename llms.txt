@@ -23,6 +23,7 @@ This file is a routing guide for an agent. It contains no counts, deliberately.
 1. **You have an error string, a symptom, or a weird number.**
    Start at the symptom table in `README.md`. It maps observable symptoms to
    entries. This is the highest-yield door and should be tried first.
+   `dist/MINEFIELD_REGISTRY.json` holds the same entries for searching by program.
 
 2. **You have a model name.**
    Go to `models/README.md`. It maps model families to the entries observed on

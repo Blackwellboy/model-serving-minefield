@@ -88,3 +88,15 @@ ladder rung you actually need (forward, generate, clean exit).
 transport gate), [115](../evaluation/115-exit-137-is-not-oom-killer-proof.md)
 (do not invent causes), [16](../evaluation/16-finish-reason-is-not-a-failure-signal.md)
 (field misread).
+
+
+## Added 2026-12-20: clients can spend a planned restart failing and sleeping
+
+**Status of this addendum: measured here, raw not published. Found by Blackwellboy.**
+
+During one engine restart, an agent client logged 53 failed requests and 157 seconds of
+retry sleep, and kept mixing failures into the minutes after the port was open.
+
+**Extra check.** Make the client wait for one completed generation before it resumes,
+and make its first retry delay as long as your usual load time. For a planned restart,
+pause the clients first.

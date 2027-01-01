@@ -11,7 +11,7 @@ from .fingerprints import fingerprints_in_text
 from .leads import search_leads
 from .log_inspector import signatures_in_text
 
-TOKEN_RE = re.compile(r"[a-z0-9_.+-]{2,}", re.I)
+TOKEN_RE = re.compile(r"(?<![a-z0-9/])a/b(?![a-z0-9/])|[a-z0-9_.+-]{2,}", re.I)
 # Function words and conversational filler. Without these, "how do I ..."
 # supplied two "concepts" on its own and off-domain questions (baking bread,
 # centering a div) returned serving traps. Domain words that look ordinary

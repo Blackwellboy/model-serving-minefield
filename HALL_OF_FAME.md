@@ -94,6 +94,11 @@ the place that blurs it.
 | **@ThinkCode** | Prefix caching can be configured on while the reported hit path remains at zero | [U36](upstream/U36-vllm-prefix-cache-enabled-zero-hits-kpooltailmanager.md) |
 | **@shing100** | ModelOpt NVFP4 can emit invalid byte-token sequences while a compressed-tensors control stays clean | [U37](upstream/U37-vllm-modelopt-nvfp4-invalid-byte-token-output.md) |
 | **@zlylong**, building on **@johnymoo**'s earlier hypothesis | `systemctl daemon-reload` can revoke GPU device access from a live Docker container on the reported path | [U38](upstream/U38-docker-systemd-daemon-reload-revokes-gpu-devices.md) |
+| **@Thireus** | A FlashInfer FP8 kernel can return a wrong block when other GPU work runs at the same time | [U39](upstream/U39-flashinfer-gemm-refill-race-with-second-stream.md) |
+| **@aijanai** | Greedy answers of an NVFP4 MoE model change from one restart to the next | [U40](upstream/U40-vllm-nvfp4-moe-answers-change-across-restarts.md) |
+| **@Qubitium** | The fast FP16 decode kernel returned wrong blocks on an RTX 5090 | [U41](upstream/U41-gptqmodel-fp16-gemv-wrong-on-rtx-5090.md) |
+| **@sliva-name** | Mounted folders can be empty after a cold start of Docker Desktop on Windows | [U42](upstream/U42-docker-desktop-cold-start-empty-bind-mounts.md) |
+| **@Ant39140** | Prefill padding can shift token probabilities on Gated DeltaNet models | [U43](upstream/U43-sglang-prefill-padding-shifts-probabilities-on-gated-deltanet.md) |
 
 Being listed here is not an endorsement of the registry by the reporter, and
 several of these people have never heard of us. If you are named here and would

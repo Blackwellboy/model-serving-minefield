@@ -3,13 +3,13 @@
 **Measured here:** yes (served first-party and contributor-measured on GB10)
 
 
-**4 entries name SGLang** in their evidence surfaces (see
+**13 entries name SGLang** in their evidence surfaces (see
 [how that was counted](README.md#how-those-counts-were-derived-and-what-they-do-not-mean)).
 
 This page began as a zero-entry page, when "no page" and "no entries" read the
 same from outside and meant different things. **That is no longer the case:
-four entries now name SGLang.** All four are contributor-measured request/template
-findings. [124](../traps/runtime/124-dgx-spark-gb10-stuck-low-power-state-under-load.md)
+13 entries now name SGLang.** The first four were contributor-measured
+request and template findings. [124](../traps/runtime/124-dgx-spark-gb10-stuck-low-power-state-under-load.md)
 is still operationally relevant because that first-party DGX Spark / GB10 platform
 state degraded an SGLang benchmark, but the stack index does not count a passing
 body-prose mention as an SGLang evidence surface. The zero-entry caveat is
@@ -28,12 +28,12 @@ The arm64 wheel exists, `sglang[all]` resolves cleanly on CUDA 13, and the
 open risk named there was whether `sm_121` appears in the torch arch list.
 That note is packaging only. No server was started for it.
 
-**A server has since been started, first-party, and the results are not
-published here yet.**
+**A server has since been started on our own hardware.** Traps
+[187](../traps/evaluation/187-readiness-check-finds-the-answer-in-the-reasoning.md) and
+[188](../traps/evaluation/188-output-length-label-not-reached.md) come from those runs.
 [CONTRIBUTING](../CONTRIBUTING.md#where-coverage-is-thin) carries the dated
-correction: SGLang has been brought up on our own hardware, the
-reasoning-parser null-content report that was the standing open ask has been
-that report was tested, and its disposition is written and awaiting publication.
+correction. The report that the reasoning parser returns null content, long the open
+question on this page, was tested too; that result is not published yet.
 
 **A contributor then ran the control SGLang session through generation and
 ran the doctor against both endpoints.** The
